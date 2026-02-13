@@ -1,0 +1,12 @@
+﻿Use case: internal demo clip
+Primary request: A clean product shot of a matte black wireless mouse on a desk.
+Scene/background: Minimal office desk, soft daylight.
+Subject: Wireless mouse.
+Action: Slow left-to-right slider move.
+Camera: Medium close-up, steady motion.
+Lighting/mood: Soft natural light, calm and premium.
+Color palette: black, gray, light wood.
+Style/format: realistic, commercial.
+Timing/beats: smooth motion across 4 seconds.
+Constraints: no logos, no text.
+Avoid: flicker, jitter, distortion.
