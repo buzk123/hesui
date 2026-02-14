@@ -1,0 +1,18 @@
+[Unit]
+Description=Hesui TTS Service (edge-tts)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/hesui-tts
+Environment=HOST=127.0.0.1
+Environment=PORT=8787
+Environment=VENV=/opt/hesui-tts/venv
+ExecStart=/opt/hesui-tts/venv/bin/python /opt/hesui-tts/tts_server.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+

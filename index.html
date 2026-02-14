@@ -1,0 +1,4313 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>万马奔腾 - 3D 贺岁站</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #f9c754;
+      --warm: #ffdba2;
+      --red: #8f1017;
+      --deep: #260307;
+      --ink: #4a120c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      color: #ffeec8;
+      font-family: "Noto Serif SC", serif;
+      background:
+        radial-gradient(circle at 12% 14%, #ffc77333 0 16%, transparent 36%),
+        radial-gradient(circle at 82% 6%, #ffd77e22 0 14%, transparent 33%),
+        linear-gradient(160deg, #2f0408 0%, #691015 45%, #9b1f1d 100%);
+    }
+
+    #scene {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .ui {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(14px, 3vw, 36px);
+      pointer-events: none;
+    }
+
+    .hero {
+      max-width: min(660px, 96vw);
+      animation: rise 0.9s ease both;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #ffe5ad, #ffbd61);
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: 0 8px 18px #00000026;
+    }
+
+    h1 {
+      margin: 12px 0 8px;
+      font-size: clamp(34px, 6.2vw, 60px);
+      line-height: 1.05;
+      letter-spacing: 0.03em;
+      text-shadow: 0 10px 28px #0000004f;
+      font-family: "Ma Shan Zheng", cursive;
+      font-weight: 400;
+    }
+
+    .desc {
+      margin: 0;
+      font-size: clamp(14px, 2.2vw, 18px);
+      line-height: 1.7;
+      color: #ffe8c0;
+    }
+
+    .actions {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      transform: translateY(14px);
+      animation: rise 0.9s 0.14s ease both;
+    }
+
+    .personal-panel {
+      pointer-events: auto;
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(150px, 230px));
+      gap: 8px 10px;
+      width: min(480px, 95vw);
+      padding: 10px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #3a060bb0, #60101695);
+      border: 1px solid #ffcf7a4a;
+      box-shadow: 0 8px 24px #00000038;
+      backdrop-filter: blur(3px);
+    }
+
+    .personal-panel input[type="text"] {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #ffcf7a57;
+      background: #25070aa8;
+      color: #ffeec8;
+      padding: 8px 10px;
+      font: 600 13px/1.2 "Noto Serif SC", serif;
+      outline: none;
+    }
+
+    .personal-panel input[type="text"]::placeholder {
+      color: #ffd79d9e;
+    }
+
+    .personal-panel label {
+      display: grid;
+      gap: 4px;
+      font-size: 12px;
+      color: #ffdfad;
+      letter-spacing: 0.03em;
+    }
+
+    .panel-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .panel-actions button {
+      padding: 8px 14px;
+      font-size: 13px;
+      border-radius: 10px;
+      box-shadow: none;
+      white-space: nowrap;
+    }
+
+    .voice-mode {
+      display: grid;
+      gap: 3px;
+      font-size: 11px;
+      color: #ffdca2;
+      letter-spacing: 0.02em;
+    }
+
+    .voice-mode select {
+      border-radius: 8px;
+      border: 1px solid #ffcf7a57;
+      background: #25070aa8;
+      color: #ffeec8;
+      padding: 6px 8px;
+      font: 600 12px/1.2 "Noto Serif SC", serif;
+      min-width: 130px;
+      outline: none;
+    }
+
+    #photo-btn {
+      color: #4f160f;
+      background: linear-gradient(120deg, #ffdba1, #f8b551);
+    }
+
+    #reset-btn {
+      color: #ffefcf;
+      background: linear-gradient(120deg, #9f1b25, #7f1117);
+    }
+
+    #voice-btn {
+      color: #4f160f;
+      background: linear-gradient(120deg, #ffe5ad, #ffca69);
+    }
+
+    #voice-play-btn {
+      color: #ffefcf;
+      background: linear-gradient(120deg, #9f1b25, #741018);
+    }
+
+    #voice-play-btn.is-playing {
+      color: #5a1a10;
+      background: linear-gradient(120deg, #ffe8bf, #ffc46a);
+    }
+
+    #auto-voice-btn {
+      color: #ffefcf;
+      background: linear-gradient(120deg, #b31e27, #7e1018);
+    }
+
+    #tts-only-btn {
+      color: #4f160f;
+      background: linear-gradient(120deg, #ffe6b5, #f7bf66);
+    }
+
+    #gen-voice-btn {
+      color: #4f160f;
+      background: linear-gradient(120deg, #ffe5af, #f3bf67);
+    }
+
+    #gen-voice-btn.is-busy {
+      opacity: 0.72;
+      cursor: wait;
+    }
+
+    #card-btn {
+      color: #4f160f;
+      background: linear-gradient(120deg, #ffe4ac, #f1bd62);
+    }
+
+    #share-btn {
+      color: #ffefcf;
+      background: linear-gradient(120deg, #a01c25, #76111a);
+    }
+
+    #share-btn.is-busy {
+      opacity: 0.72;
+      cursor: wait;
+    }
+
+    .qr-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #ffe2b9;
+    }
+
+    .qr-toggle input {
+      accent-color: #f6c24f;
+    }
+
+    .mouth-tune {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(140px, 1fr));
+      gap: 6px 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #ffcf7a38;
+      background: #2c0a0db3;
+    }
+
+    .mouth-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      color: #ffe1aa;
+      letter-spacing: 0.04em;
+    }
+
+    .mouth-tune label {
+      display: block;
+      font-size: 11px;
+      color: #ffdca2;
+      letter-spacing: 0.02em;
+    }
+
+    .mouth-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+
+    .mouth-tune input[type="range"] {
+      width: 100%;
+      accent-color: #f5c052;
+    }
+
+    .mouth-guide-toggle {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #ffe2b9;
+    }
+
+    #mouth-pick-btn {
+      grid-column: 1 / -1;
+      color: #4f160f;
+      background: linear-gradient(120deg, #ffe8bb, #ffc66d);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      box-shadow: none;
+    }
+
+    #mouth-pick-btn.is-active {
+      color: #ffefcf;
+      background: linear-gradient(120deg, #b31e27, #7e1018);
+    }
+
+    #mouth-draw-btn {
+      grid-column: 1 / -1;
+      color: #4f160f;
+      background: linear-gradient(120deg, #ffe8bb, #ffc66d);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      box-shadow: none;
+    }
+
+    #mouth-draw-btn.is-active {
+      color: #ffefcf;
+      background: linear-gradient(120deg, #b31e27, #7e1018);
+    }
+
+    .mouth-draw-box {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      display: none;
+      pointer-events: none;
+      z-index: 20;
+      border: 3px solid #ff1212;
+      background: rgba(255, 0, 0, 0.28);
+      box-shadow: 0 0 0 2px #ffffffb3, inset 0 0 0 1px #8a0000;
+      border-radius: 4px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 22px;
+      cursor: pointer;
+      font: 700 15px/1 "Noto Serif SC", serif;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    #start-btn {
+      color: #56150f;
+      background: linear-gradient(120deg, #ffefbf, #ffbf5c);
+      box-shadow: 0 11px 24px #2f050b66;
+    }
+
+    #burst-btn {
+      color: #ffefcf;
+      background: linear-gradient(120deg, #b91a23, #8f0f17);
+      box-shadow: 0 10px 22px #25020580;
+    }
+
+    #model-btn {
+      color: #5a1a10;
+      background: linear-gradient(120deg, #ffe7b9, #ffd16e);
+      box-shadow: 0 10px 22px #2d070e66;
+    }
+
+    #panda-btn {
+      color: #ffefcf;
+      background: linear-gradient(120deg, #235e2f, #3e8f48);
+      box-shadow: 0 10px 22px #0f2f1866;
+    }
+
+    #panda-btn.is-active {
+      color: #5a1a10;
+      background: linear-gradient(120deg, #ffe8bf, #ffc46a);
+      box-shadow: 0 10px 24px #3f0b10a8;
+    }
+
+    #record-btn {
+      color: #ffeec8;
+      background: linear-gradient(120deg, #c5242e, #8f1017);
+      box-shadow: 0 10px 22px #2d070e80;
+    }
+
+    #record-btn.is-recording {
+      color: #51130e;
+      background: linear-gradient(120deg, #ffe9bf, #ffba5a);
+      box-shadow: 0 10px 24px #3f0b10a8;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .tip {
+      margin: 0;
+      font-size: 13px;
+      color: #ffe5b7d9;
+      letter-spacing: 0.02em;
+    }
+
+    .badge {
+      margin-left: auto;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #ffe7bf8c;
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.42; }
+      50% { opacity: 1; }
+    }
+
+    @media (max-width: 760px) {
+      .actions {
+        align-items: flex-start;
+      }
+
+      #start-btn,
+      #burst-btn,
+      #model-btn,
+      #panda-btn,
+      #record-btn {
+        width: 100%;
+        max-width: 260px;
+      }
+
+      .personal-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .mouth-tune {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    body.mobile-layout .ui {
+      justify-content: space-between;
+      padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+      gap: 8px;
+    }
+
+    body.mobile-layout .hero {
+      max-width: 100%;
+      margin: 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: linear-gradient(140deg, #2d060ab3, #5f10158f);
+      box-shadow: 0 6px 16px #0000002e;
+    }
+
+    body.mobile-layout .tag {
+      padding: 6px 10px;
+      font-size: 10px;
+    }
+
+    body.mobile-layout h1 {
+      margin: 8px 0 0;
+      font-size: clamp(24px, 7.6vw, 34px);
+      line-height: 1.04;
+    }
+
+    body.mobile-layout .desc {
+      display: none;
+    }
+
+    body.mobile-layout .actions {
+      width: 100%;
+      margin: 0;
+      transform: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: start;
+      align-content: start;
+      max-height: min(56dvh, 460px);
+      overflow: auto;
+      overscroll-behavior: contain;
+      border-radius: 14px;
+      padding: 10px;
+      background: linear-gradient(165deg, #2a060bb8, #5a101595);
+      border: 1px solid #ffcf7a38;
+      box-shadow: 0 10px 24px #00000045;
+      backdrop-filter: blur(3px);
+    }
+
+    body.mobile-layout #start-btn,
+    body.mobile-layout #burst-btn,
+    body.mobile-layout #model-btn,
+    body.mobile-layout #panda-btn,
+    body.mobile-layout #record-btn {
+      width: 100%;
+      max-width: none;
+      min-height: 42px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    body.mobile-layout .tip {
+      grid-column: 1 / -1;
+      margin-top: 2px;
+      font-size: 12px;
+    }
+
+    body.mobile-layout .badge {
+      display: none;
+    }
+
+    body.mobile-layout .personal-panel {
+      grid-column: 1 / -1;
+      width: 100%;
+      max-width: none;
+      margin-top: 2px;
+      grid-template-columns: 1fr;
+      max-height: min(40dvh, 380px);
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: 8px;
+    }
+
+    body.mobile-layout .panel-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    body.mobile-layout .panel-actions button {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 12px;
+      min-height: 38px;
+    }
+
+    body.mobile-layout .voice-mode,
+    body.mobile-layout .qr-toggle,
+    body.mobile-layout .mouth-tune {
+      grid-column: 1 / -1;
+    }
+
+    body.mobile-layout .voice-mode select {
+      width: 100%;
+      min-width: 0;
+    }
+
+    body.mobile-layout .mouth-tune {
+      grid-template-columns: 1fr;
+      gap: 6px;
+      padding: 8px;
+    }
+
+    @media (max-width: 420px) {
+      body.mobile-layout .panel-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene" aria-label="万马奔腾 3D 贺岁场景"></canvas>
+  <div class="ui">
+    <header class="hero">
+      <span class="tag">Lunar New Year 2026</span>
+      <h1>万马奔腾<br>贺岁迎春</h1>
+      <p class="desc">金焰长空，骏马成阵。点击开始，让马群冲入新年，愿你所行皆坦途、所愿皆可期。</p>
+    </header>
+    <section id="actions-panel" class="actions">
+      <button id="start-btn" type="button">开场奔腾</button>
+      <button id="burst-btn" type="button">加速冲锋</button>
+      <button id="model-btn" type="button">切换马型：照片写实马</button>
+      <button id="panda-btn" type="button">熊猫戏耍：关闭</button>
+      <button id="record-btn" type="button">导出视频（12秒）</button>
+      <p id="tip" class="tip">拖动鼠标看视角，按 F 可全屏。</p>
+      <span class="badge">3D festive scene</span>
+      <div class="personal-panel">
+        <label>你的名字
+          <input id="name-input" type="text" value="张三" placeholder="输入名字">
+        </label>
+        <label>拜年文案
+          <input id="greeting-input" type="text" value="张三给大家拜年，祝大家新春快乐，万事顺意！" placeholder="输入拜年文案">
+        </label>
+        <div class="panel-actions">
+          <button id="photo-btn" type="button">上传我的照片</button>
+          <button id="voice-btn" type="button">上传拜年语音</button>
+          <button id="voice-play-btn" type="button">播放口播</button>
+          <button id="tts-only-btn" type="button">文案口播（不录制）</button>
+          <button id="gen-voice-btn" type="button">文案转语音入库</button>
+          <button id="auto-voice-btn" type="button">文案口播+自动录制</button>
+          <button id="card-btn" type="button">生成拜年卡片</button>
+          <button id="share-btn" type="button">分享拜年卡片</button>
+          <label class="voice-mode">口播音色
+            <select id="tts-mode">
+              <option value="female">女声</option>
+              <option value="male">男声</option>
+              <option value="multi">多人接力</option>
+            </select>
+          </label>
+          <button id="reset-btn" type="button">恢复默认</button>
+          <input id="photo-input" type="file" accept="image/*" style="display:none">
+          <input id="voice-input" type="file" accept="audio/*" style="display:none">
+        </div>
+        <label class="qr-toggle"><input id="qr-toggle" type="checkbox" checked>显示拜年码</label>
+        <div class="mouth-tune">
+          <div class="mouth-title">嘴型对齐（先上传照片，再微调到嘴巴位置）</div>
+          <label>
+            <div class="mouth-line"><span>横向 X</span><span id="mouth-x-value">50%</span></div>
+            <input id="mouth-x-input" type="range" min="20" max="80" step="1" value="50">
+          </label>
+          <label>
+            <div class="mouth-line"><span>纵向 Y</span><span id="mouth-y-value">71%</span></div>
+            <input id="mouth-y-input" type="range" min="45" max="86" step="1" value="71">
+          </label>
+          <label>
+            <div class="mouth-line"><span>嘴巴宽度</span><span id="mouth-w-value">22%</span></div>
+            <input id="mouth-w-input" type="range" min="10" max="42" step="1" value="22">
+          </label>
+          <label>
+            <div class="mouth-line"><span>嘴巴高度</span><span id="mouth-h-value">11%</span></div>
+            <input id="mouth-h-input" type="range" min="5" max="26" step="1" value="11">
+          </label>
+          <button id="mouth-pick-btn" type="button">点图定位嘴巴中心</button>
+          <button id="mouth-draw-btn" type="button">画嘴巴区域</button>
+          <label class="mouth-guide-toggle"><input id="mouth-guide-toggle" type="checkbox">显示嘴型框（调准后可关闭）</label>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div id="mouth-draw-box" class="mouth-draw-box" aria-hidden="true"></div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+
+    const canvas = document.getElementById("scene");
+    const actionsPanel = document.getElementById("actions-panel");
+    const startBtn = document.getElementById("start-btn");
+    const burstBtn = document.getElementById("burst-btn");
+    const modelBtn = document.getElementById("model-btn");
+    const pandaBtn = document.getElementById("panda-btn");
+    const recordBtn = document.getElementById("record-btn");
+    const nameInput = document.getElementById("name-input");
+    const greetingInput = document.getElementById("greeting-input");
+    const photoBtn = document.getElementById("photo-btn");
+    const voiceBtn = document.getElementById("voice-btn");
+    const voicePlayBtn = document.getElementById("voice-play-btn");
+    const ttsOnlyBtn = document.getElementById("tts-only-btn");
+    const genVoiceBtn = document.getElementById("gen-voice-btn");
+    const autoVoiceBtn = document.getElementById("auto-voice-btn");
+    const cardBtn = document.getElementById("card-btn");
+    const shareBtn = document.getElementById("share-btn");
+    const ttsModeSelect = document.getElementById("tts-mode");
+    const resetBtn = document.getElementById("reset-btn");
+    const photoInput = document.getElementById("photo-input");
+    const voiceInput = document.getElementById("voice-input");
+    const qrToggle = document.getElementById("qr-toggle");
+    const mouthXInput = document.getElementById("mouth-x-input");
+    const mouthYInput = document.getElementById("mouth-y-input");
+    const mouthWInput = document.getElementById("mouth-w-input");
+    const mouthHInput = document.getElementById("mouth-h-input");
+    const mouthGuideToggle = document.getElementById("mouth-guide-toggle");
+    const mouthPickBtn = document.getElementById("mouth-pick-btn");
+    const mouthDrawBtn = document.getElementById("mouth-draw-btn");
+    const mouthDrawBox = document.getElementById("mouth-draw-box");
+    const mouthXValue = document.getElementById("mouth-x-value");
+    const mouthYValue = document.getElementById("mouth-y-value");
+    const mouthWValue = document.getElementById("mouth-w-value");
+    const mouthHValue = document.getElementById("mouth-h-value");
+    const tip = document.getElementById("tip");
+    const RECORD_SECONDS = 12;
+    let recorder = null;
+    let recorderStream = null;
+    let recorderChunks = [];
+    let recordMimeType = "video/webm";
+    let recordFileExt = "webm";
+    let recordFormatLabel = "WebM";
+    let recordAutoStopTimer = null;
+    let speechAudio = null;
+    let speechObjectUrl = "";
+    let speechAudioContext = null;
+    let speechSourceNode = null;
+    let speechAnalyser = null;
+    let speechWaveData = null;
+    let speechRecordDestination = null;
+    let speechElementCaptureStream = null;
+    let cardObjectUrl = "";
+    let lastCardBlob = null;
+    let lastRecordAudioTrackCount = 0;
+    let lastRecordAudioSource = "none";
+    let lipSyncEnergy = 0;
+    let lipSyncTarget = 0;
+    let ttsUtterance = null;
+    let ttsActive = false;
+    let ttsBoundaryPulse = 0;
+    let autoRecordOnVoiceEnd = false;
+    let autoRecordVoiceMode = "none";
+
+    function isLikelyMobileDevice() {
+      const ua = String(navigator.userAgent || "");
+      const uaMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua);
+      const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      const narrow = window.matchMedia && window.matchMedia("(max-width: 900px)").matches;
+      return uaMobile || (coarse && narrow);
+    }
+
+    function applyDeviceLayoutClass() {
+      const mobile = isLikelyMobileDevice();
+      document.body.classList.toggle("mobile-layout", mobile);
+      document.body.classList.toggle("desktop-layout", !mobile);
+      return mobile;
+    }
+
+    THREE.Cache.enabled = true;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setClearColor(0x3a060b, 1);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x6f0f15, 22, 94);
+
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 220);
+    camera.position.set(0, 8.6, 20);
+
+    const DEFAULT_NAME = "张三";
+    const DEFAULT_GREETING_SUFFIX = "给大家拜年，祝大家新春快乐，万事顺意！";
+
+    function buildDefaultGreeting(name) {
+      const clean = (name || DEFAULT_NAME).trim() || DEFAULT_NAME;
+      return `${clean}${DEFAULT_GREETING_SUFFIX}`;
+    }
+
+    const state = {
+      mode: "idle",
+      speedMultiplier: 0.35,
+      targetSpeedMultiplier: 0.35,
+      elapsed: 0,
+      pointerX: 0,
+      pointerY: 0,
+      burstQueue: 0,
+      burstTimer: 0,
+      horseCount: 72,
+      horseModel: 0,
+      pandaEnabled: false,
+      personalName: DEFAULT_NAME,
+      personalGreeting: buildDefaultGreeting(DEFAULT_NAME),
+      showQr: true,
+      hasCustomPhoto: false,
+      hasVoiceAudio: false,
+      voicePlaying: false,
+      voiceSource: "none",
+      ttsMode: "female",
+      greetingAuto: true,
+      mouthCenterX: 0.5,
+      mouthCenterY: 0.71,
+      mouthWidth: 0.22,
+      mouthHeight: 0.11,
+      showMouthGuide: false,
+      mouthPickMode: false,
+      mouthDrawMode: false
+    };
+
+    const horseModelNames = ["照片写实马", "轻骑修长", "战骑重甲"];
+    const HORSE_GLB_URL = "./assets/horse.glb";
+    const HORSE_GLB_FALLBACK_URL = "https://threejs.org/examples/models/gltf/Horse.glb";
+    const HORSE_TARGET_HEIGHT = 4.2;
+    const realisticHorseLoader = new GLTFLoader();
+    const sharedTextureLoader = new THREE.TextureLoader();
+    let realisticHorseAsset = null;
+    let realisticHorseLoadPromise = null;
+    let portraitAnimator = null;
+    const pointerRaycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    const mouthDrawDrag = {
+      active: false,
+      startX: 0,
+      startY: 0,
+      endX: 0,
+      endY: 0
+    };
+
+    const palette = {
+      horseBody: [0x291711, 0x5a2f1b, 0x714127, 0x3a2015, 0x875334],
+      mane: [0x1b0f0c, 0x2d1810, 0x4f2f22],
+      sparks: [0xf8bf59, 0xffd684, 0xff9357, 0xff754d, 0xffebbc]
+    };
+
+    const world = new THREE.Group();
+    scene.add(world);
+
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(180, 36, 24),
+      new THREE.MeshBasicMaterial({ color: 0x7f111b, side: THREE.BackSide })
+    );
+    scene.add(skyDome);
+
+    scene.add(new THREE.AmbientLight(0xffdca5, 0.48));
+
+    const moonLight = new THREE.DirectionalLight(0xffde9a, 1.2);
+    moonLight.position.set(-8, 18, 6);
+    moonLight.castShadow = true;
+    moonLight.shadow.mapSize.set(1024, 1024);
+    moonLight.shadow.camera.left = -24;
+    moonLight.shadow.camera.right = 24;
+    moonLight.shadow.camera.top = 20;
+    moonLight.shadow.camera.bottom = -10;
+    world.add(moonLight);
+
+    const warmFill = new THREE.PointLight(0xff8a43, 0.66, 110);
+    warmFill.position.set(0, 6, 8);
+    world.add(warmFill);
+
+    const fieldLight = new THREE.HemisphereLight(0xb9ffd6, 0x3d2a16, 0.58);
+    world.add(fieldLight);
+
+    const rim = new THREE.PointLight(0xfff0c7, 0.52, 120);
+    rim.position.set(0, 20, -20);
+    world.add(rim);
+
+    const terrainTexture = createTerrainTexture();
+    terrainTexture.wrapS = THREE.RepeatWrapping;
+    terrainTexture.wrapT = THREE.RepeatWrapping;
+    terrainTexture.repeat.set(24, 160);
+    let activeGroundMap = terrainTexture;
+    let activeGroundNormalMap = null;
+
+    const groundMaterial = new THREE.MeshStandardMaterial({
+      map: activeGroundMap,
+      roughness: 0.9,
+      metalness: 0.02,
+      color: 0x94e047,
+      emissive: 0x1f4f10,
+      emissiveIntensity: 0.2
+    });
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(160, 240, 1, 1),
+      groundMaterial
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.01;
+    ground.receiveShadow = true;
+    world.add(ground);
+    preloadPhotorealGroundTextures();
+
+    const sky = new THREE.Mesh(
+      new THREE.PlaneGeometry(240, 130),
+      new THREE.MeshBasicMaterial({ map: createSkyTexture(), depthWrite: false })
+    );
+    sky.position.set(0, 30, -110);
+    world.add(sky);
+
+    const hillFar = new THREE.Mesh(
+      new THREE.PlaneGeometry(130, 28),
+      new THREE.MeshBasicMaterial({ map: createFarHillTexture(), transparent: true, depthWrite: false })
+    );
+    hillFar.position.set(0, 12, -80);
+    world.add(hillFar);
+
+    const sun = new THREE.Mesh(
+      new THREE.CircleGeometry(7.2, 64),
+      new THREE.MeshBasicMaterial({ color: 0xffbf67, transparent: true, opacity: 0.9 })
+    );
+    sun.position.set(0, 15, -85);
+    world.add(sun);
+
+    const sunGlow = new THREE.Mesh(
+      new THREE.CircleGeometry(11.5, 64),
+      new THREE.MeshBasicMaterial({ color: 0xff9345, transparent: true, opacity: 0.26 })
+    );
+    sunGlow.position.copy(sun.position);
+    world.add(sunGlow);
+
+    const banner = createBanner();
+    banner.position.set(0, 10.8, -46);
+    world.add(banner);
+
+    const lanterns = [];
+    for (let i = 0; i < 8; i += 1) {
+      const lantern = createLantern();
+      const x = (i - 3.5) * 4.6;
+      const z = -16 - (i % 2) * 3;
+      lantern.group.position.set(x, 11 + (i % 2) * 1.2, z);
+      lanterns.push(lantern);
+      world.add(lantern.group);
+    }
+
+    const horseGroup = new THREE.Group();
+    world.add(horseGroup);
+    const heroHorseGroup = new THREE.Group();
+    world.add(heroHorseGroup);
+    const pandaGroup = new THREE.Group();
+    world.add(pandaGroup);
+    const personalGroup = new THREE.Group();
+    personalGroup.position.set(-16.6, 2.6, -3.4);
+    world.add(personalGroup);
+
+    let horses = [];
+    let heroHorse = null;
+    let pandas = [];
+    let pandaSparkles = null;
+    const personal3D = createPersonal3D();
+    bindPersonalControls();
+    rebuildHorses();
+    initPandaEffect();
+    applyDeviceLayoutClass();
+
+    const dust = createDustSystem(2000);
+    world.add(dust.points);
+
+    const fireworks = [];
+
+    function pickRecordConfig(hasMixedAudio = false) {
+      if (typeof MediaRecorder === "undefined") {
+        return { mimeType: "", ext: "webm", label: "WebM" };
+      }
+      const mp4Candidates = [
+        { mimeType: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", ext: "mp4", label: "MP4" },
+        { mimeType: "video/mp4;codecs=avc1.42E01E", ext: "mp4", label: "MP4" },
+        { mimeType: "video/mp4", ext: "mp4", label: "MP4" }
+      ];
+      const webmCandidates = [
+        { mimeType: "video/webm;codecs=vp9,opus", ext: "webm", label: "WebM" },
+        { mimeType: "video/webm;codecs=vp9", ext: "webm", label: "WebM" },
+        { mimeType: "video/webm;codecs=vp8,opus", ext: "webm", label: "WebM" },
+        { mimeType: "video/webm", ext: "webm", label: "WebM" }
+      ];
+      const candidates = hasMixedAudio
+        ? [...webmCandidates, ...mp4Candidates]
+        : [...mp4Candidates, ...webmCandidates];
+      for (const item of candidates) {
+        if (MediaRecorder.isTypeSupported(item.mimeType)) {
+          return item;
+        }
+      }
+      return { mimeType: "", ext: "webm", label: "WebM" };
+    }
+
+    function resolveRecordFormat(mimeType) {
+      const t = String(mimeType || "").toLowerCase();
+      if (t.includes("mp4")) {
+        return { ext: "mp4", label: "MP4" };
+      }
+      if (t.includes("webm")) {
+        return { ext: "webm", label: "WebM" };
+      }
+      return { ext: "webm", label: "WebM" };
+    }
+
+    function setRecordButtonState(isRecording) {
+      recordBtn.classList.toggle("is-recording", isRecording);
+      recordBtn.textContent = isRecording ? "停止录制并导出" : `导出视频（${RECORD_SECONDS}秒）`;
+    }
+
+    function clearRecordTimer() {
+      if (recordAutoStopTimer) {
+        window.clearTimeout(recordAutoStopTimer);
+        recordAutoStopTimer = null;
+      }
+    }
+
+    function stopRecorderStream() {
+      if (!recorderStream) return;
+      recorderStream.getTracks().forEach((track) => track.stop());
+      recorderStream = null;
+    }
+
+    function collectRecordAudioTracks() {
+      const tracks = [];
+      let source = "none";
+
+      if (!state.hasVoiceAudio || !speechAudio || !speechAudio.src) {
+        return { tracks, source };
+      }
+
+      try {
+        const ctx = ensureSpeechAnalyser();
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        if (speechRecordDestination) {
+          const destTracks = speechRecordDestination.stream.getAudioTracks().filter((t) => t.readyState === "live");
+          if (destTracks.length > 0) {
+            tracks.push(...destTracks);
+            source = "audio-context-destination";
+          }
+        }
+      } catch {
+        // fallback to element capture below
+      }
+
+      if (tracks.length === 0) {
+        try {
+          if (!speechElementCaptureStream) {
+            if (typeof speechAudio.captureStream === "function") {
+              speechElementCaptureStream = speechAudio.captureStream();
+            } else if (typeof speechAudio.mozCaptureStream === "function") {
+              speechElementCaptureStream = speechAudio.mozCaptureStream();
+            }
+          }
+          if (speechElementCaptureStream) {
+            const elementTracks = speechElementCaptureStream.getAudioTracks().filter((t) => t.readyState === "live");
+            if (elementTracks.length > 0) {
+              tracks.push(...elementTracks);
+              source = "audio-element-capture";
+            }
+          }
+        } catch {
+          // Keep video export working even if audio capture fallback fails.
+        }
+      }
+
+      return { tracks, source };
+    }
+
+    function downloadRecordedVideo(blob) {
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.download = `new-year-horse-3d-${stamp}.${recordFileExt}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    function downloadBlobAsFile(blob, filename) {
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 2400);
+    }
+
+    function setShareButtonBusy(isBusy) {
+      shareBtn.disabled = isBusy;
+      shareBtn.classList.toggle("is-busy", isBusy);
+      shareBtn.textContent = isBusy ? "分享处理中..." : "分享拜年卡片";
+    }
+
+    function setLatestCardBlob(blob) {
+      if (cardObjectUrl) {
+        URL.revokeObjectURL(cardObjectUrl);
+        cardObjectUrl = "";
+      }
+      lastCardBlob = blob || null;
+      if (lastCardBlob) {
+        cardObjectUrl = URL.createObjectURL(lastCardBlob);
+      }
+    }
+
+    function buildShareMeta() {
+      const name = shortName(state.personalName || "张三");
+      const greeting = (state.personalGreeting || "新春快乐，万事顺意！").trim();
+      const url = window.location.href.split("#")[0];
+      return {
+        title: `${name}的拜年卡片`,
+        text: `${name}给大家拜年：${greeting}`,
+        url
+      };
+    }
+
+    function isLocalOnlyUrl(url) {
+      const value = String(url || "").toLowerCase();
+      return value.includes("127.0.0.1") || value.includes("localhost") || value.includes("file://");
+    }
+
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const value = String(text || "").trim();
+      if (!value) return y;
+      const lines = [];
+      let current = "";
+      for (const char of value) {
+        const next = current + char;
+        if (ctx.measureText(next).width <= maxWidth || !current) {
+          current = next;
+        } else {
+          lines.push(current);
+          current = char;
+          if (lines.length >= maxLines) break;
+        }
+      }
+      if (current && lines.length < maxLines) lines.push(current);
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, x, y + idx * lineHeight);
+      });
+      return y + Math.max(0, lines.length - 1) * lineHeight;
+    }
+
+    function createGreetingCardCanvas(includeScene = true) {
+      const w = 1080;
+      const h = 1440;
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d");
+
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, "#2a070c");
+      bg.addColorStop(0.56, "#7d1118");
+      bg.addColorStop(1, "#c62d21");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      for (let i = 0; i < 24; i += 1) {
+        const radius = 38 + Math.random() * 80;
+        const x = Math.random() * w;
+        const y = Math.random() * h * 0.8;
+        ctx.fillStyle = `rgba(255,210,120,${0.05 + Math.random() * 0.09})`;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const frameX = 72;
+      const frameY = 250;
+      const frameW = w - 144;
+      const frameH = 670;
+
+      ctx.fillStyle = "#f7d18a";
+      roundRect(ctx, frameX - 8, frameY - 8, frameW + 16, frameH + 16, 34, true, false);
+      ctx.fillStyle = "#2b070a";
+      roundRect(ctx, frameX, frameY, frameW, frameH, 28, true, false);
+
+      if (includeScene) {
+        ctx.save();
+        roundRect(ctx, frameX, frameY, frameW, frameH, 28, false, false);
+        ctx.clip();
+        const src = renderer.domElement;
+        const sw = src.width || canvas.width;
+        const sh = src.height || canvas.height;
+        if (sw > 0 && sh > 0) {
+          const srcAspect = sw / sh;
+          const dstAspect = frameW / frameH;
+          let sx = 0;
+          let sy = 0;
+          let sWidth = sw;
+          let sHeight = sh;
+          if (srcAspect > dstAspect) {
+            sWidth = sh * dstAspect;
+            sx = (sw - sWidth) * 0.5;
+          } else {
+            sHeight = sw / dstAspect;
+            sy = (sh - sHeight) * 0.5;
+          }
+          ctx.drawImage(src, sx, sy, sWidth, sHeight, frameX, frameY, frameW, frameH);
+        }
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "rgba(255,236,199,0.14)";
+        roundRect(ctx, frameX + 26, frameY + 26, frameW - 52, frameH - 52, 22, true, false);
+      }
+
+      const name = shortName(state.personalName || "张三");
+      const greeting = (state.personalGreeting || "新春快乐，万事顺意！").trim();
+      const now = new Date();
+      const dateLabel = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffe6b3";
+      ctx.font = "400 98px 'Ma Shan Zheng', cursive";
+      ctx.fillText("拜年贺卡", w * 0.5, 132);
+
+      ctx.fillStyle = "#ffeec7";
+      ctx.font = "700 52px 'Noto Serif SC', serif";
+      ctx.fillText(`${name} 给您拜年`, w * 0.5, 1006);
+
+      ctx.fillStyle = "#ffdba5";
+      ctx.font = "600 40px 'Noto Serif SC', serif";
+      drawWrappedText(ctx, greeting, w * 0.5, 1088, 860, 56, 3);
+
+      ctx.fillStyle = "#f8ce80";
+      ctx.font = "700 30px 'Noto Serif SC', serif";
+      ctx.fillText("万马奔腾 贺岁迎春", w * 0.5, 1320);
+      ctx.font = "500 26px 'Noto Serif SC', serif";
+      ctx.fillStyle = "#ffe7bd";
+      ctx.fillText(`生成日期 ${dateLabel}`, w * 0.5, 1362);
+
+      return c;
+    }
+
+    function canvasToBlobAsync(cardCanvas) {
+      return new Promise((resolve, reject) => {
+        try {
+          cardCanvas.toBlob((blob) => {
+            if (blob) {
+              resolve(blob);
+              return;
+            }
+            reject(new Error("toBlob returned null"));
+          }, "image/png", 0.92);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    async function generateGreetingCardBlob() {
+      try {
+        const withScene = createGreetingCardCanvas(true);
+        return await canvasToBlobAsync(withScene);
+      } catch {
+        const fallback = createGreetingCardCanvas(false);
+        return canvasToBlobAsync(fallback);
+      }
+    }
+
+    async function generateGreetingCardAndDownload() {
+      cardBtn.disabled = true;
+      cardBtn.style.opacity = "0.72";
+      cardBtn.textContent = "生成中...";
+      tip.textContent = "正在生成拜年卡片...";
+      try {
+        const blob = await generateGreetingCardBlob();
+        setLatestCardBlob(blob);
+        const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+        downloadBlobAsFile(blob, `new-year-greeting-card-${stamp}.png`);
+        tip.textContent = "拜年卡片已生成并下载。";
+      } catch {
+        tip.textContent = "生成卡片失败，请重试。";
+      } finally {
+        cardBtn.disabled = false;
+        cardBtn.style.opacity = "1";
+        cardBtn.textContent = "生成拜年卡片";
+      }
+    }
+
+    async function copyTextToClipboard(text) {
+      const value = String(text || "");
+      if (!value) return false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(value);
+          return true;
+        } catch {
+          // fall through to legacy copy
+        }
+      }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = value;
+        ta.setAttribute("readonly", "readonly");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand("copy");
+        ta.remove();
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+
+    async function shareGreetingCard() {
+      setShareButtonBusy(true);
+      try {
+        if (!lastCardBlob) {
+          tip.textContent = "正在准备卡片用于分享...";
+          const blob = await generateGreetingCardBlob();
+          setLatestCardBlob(blob);
+        }
+
+        const meta = buildShareMeta();
+        const file = new File([lastCardBlob], "new-year-greeting-card.png", { type: "image/png" });
+
+        if (navigator.share) {
+          try {
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                title: meta.title,
+                text: meta.text,
+                files: [file]
+              });
+            } else {
+              await navigator.share({
+                title: meta.title,
+                text: meta.text,
+                url: meta.url
+              });
+            }
+            tip.textContent = "已打开系统分享面板。";
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") {
+              tip.textContent = "已取消分享。";
+              return;
+            }
+            // continue to fallback flow
+          }
+        }
+
+        const copied = await copyTextToClipboard(meta.url);
+        const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+        downloadBlobAsFile(lastCardBlob, `new-year-greeting-card-share-${stamp}.png`);
+
+        if (isLocalOnlyUrl(meta.url)) {
+          tip.textContent = copied
+            ? "系统分享不可用，已下载卡片并复制本地链接（本地链接仅当前电脑可访问）。"
+            : "系统分享不可用，已下载卡片。当前是本地地址，建议先部署再分享链接。";
+          return;
+        }
+
+        if (copied) {
+          tip.textContent = "系统分享不可用，已下载卡片并复制链接，可直接发给朋友。";
+        } else {
+          tip.textContent = `系统分享不可用，已下载卡片。请手动复制链接：${meta.url}`;
+        }
+      } catch (err) {
+        tip.textContent = "分享失败，请重试。";
+      } finally {
+        setShareButtonBusy(false);
+      }
+    }
+
+    function stopRecording() {
+      if (!recorder || recorder.state !== "recording") return;
+      clearRecordTimer();
+      tip.textContent = "正在停止录制并导出视频...";
+      recorder.stop();
+    }
+
+    function startRecording(maxSeconds = RECORD_SECONDS) {
+      if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
+        tip.textContent = "当前浏览器不支持视频录制，请使用新版 Chrome 或 Edge。";
+        return false;
+      }
+      if (recorder && recorder.state === "recording") return false;
+
+      try {
+        const videoStream = canvas.captureStream(60);
+        const mixTracks = [...videoStream.getVideoTracks()];
+        let hasMixedAudio = false;
+        const audioCapture = collectRecordAudioTracks();
+        if (audioCapture.tracks.length > 0) {
+          mixTracks.push(...audioCapture.tracks);
+          hasMixedAudio = true;
+          lastRecordAudioTrackCount = audioCapture.tracks.length;
+          lastRecordAudioSource = audioCapture.source;
+        } else {
+          lastRecordAudioTrackCount = 0;
+          lastRecordAudioSource = "none";
+        }
+
+        recorderStream = new MediaStream(mixTracks);
+        recorderChunks = [];
+        const recordConfig = pickRecordConfig(hasMixedAudio);
+        recordMimeType = recordConfig.mimeType || "video/webm";
+        recordFileExt = recordConfig.ext;
+        recordFormatLabel = recordConfig.label;
+
+        const recorderOptions = {
+          videoBitsPerSecond: 12_000_000,
+          audioBitsPerSecond: 160_000
+        };
+        if (recordConfig.mimeType) {
+          recorderOptions.mimeType = recordMimeType;
+        }
+        recorder = new MediaRecorder(recorderStream, recorderOptions);
+        if (recorder.mimeType) {
+          recordMimeType = recorder.mimeType;
+        }
+
+        recorder.addEventListener("dataavailable", (event) => {
+          if (event.data && event.data.size > 0) {
+            recorderChunks.push(event.data);
+          }
+        });
+
+        recorder.addEventListener("stop", () => {
+          const chunkType = recorderChunks.length > 0 ? recorderChunks[0].type : "";
+          const finalMimeType = chunkType || recordMimeType || "video/webm";
+          const blob = recorderChunks.length > 0
+            ? new Blob(recorderChunks, { type: finalMimeType })
+            : null;
+          stopRecorderStream();
+          clearRecordTimer();
+          recorder = null;
+          recorderChunks = [];
+          setRecordButtonState(false);
+          autoRecordOnVoiceEnd = false;
+          autoRecordVoiceMode = "none";
+          setAutoVoiceButtonBusy(false);
+
+          if (blob && blob.size > 0) {
+            const real = resolveRecordFormat(blob.type || recordMimeType);
+            recordFileExt = real.ext;
+            recordFormatLabel = real.label;
+            downloadRecordedVideo(blob);
+            tip.textContent = `视频已导出为 ${recordFormatLabel} 文件。`;
+          } else {
+            tip.textContent = "录制结束，但未捕获到视频数据。";
+          }
+        });
+
+        recorder.addEventListener("error", () => {
+          stopRecorderStream();
+          clearRecordTimer();
+          recorder = null;
+          recorderChunks = [];
+          setRecordButtonState(false);
+          autoRecordOnVoiceEnd = false;
+          autoRecordVoiceMode = "none";
+          setAutoVoiceButtonBusy(false);
+          tip.textContent = "录制失败，请重试。";
+        });
+
+        recorder.start(200);
+        setRecordButtonState(true);
+        const safeSeconds = Math.max(4, Math.min(90, Number(maxSeconds) || RECORD_SECONDS));
+        if (hasMixedAudio) {
+          const srcLabel = lastRecordAudioSource === "audio-context-destination" ? "语音混音" : "语音直采";
+          if (recordFormatLabel === "MP4") {
+            tip.textContent = `开始录制（MP4+声音:${srcLabel}），${safeSeconds.toFixed(1)} 秒后自动导出。`;
+          } else {
+            tip.textContent = `开始录制（WebM+声音:${srcLabel}），${safeSeconds.toFixed(1)} 秒后自动导出。`;
+          }
+        } else {
+          if (recordFormatLabel === "MP4") {
+            tip.textContent = `开始录制（MP4，无音轨），${safeSeconds.toFixed(1)} 秒后自动导出。`;
+          } else {
+            tip.textContent = `开始录制（WebM，无音轨），${safeSeconds.toFixed(1)} 秒后自动导出。`;
+          }
+        }
+        clearRecordTimer();
+        recordAutoStopTimer = window.setTimeout(() => {
+          if (recorder && recorder.state === "recording") {
+            tip.textContent = "录制时间到，正在导出视频...";
+            stopRecording();
+          }
+        }, safeSeconds * 1000);
+        return true;
+      } catch {
+        stopRecorderStream();
+        clearRecordTimer();
+        recorder = null;
+        recorderChunks = [];
+        setRecordButtonState(false);
+        autoRecordOnVoiceEnd = false;
+        autoRecordVoiceMode = "none";
+        setAutoVoiceButtonBusy(false);
+        tip.textContent = "无法开始录制，请检查浏览器权限。";
+        return false;
+      }
+    }
+
+    recordBtn.addEventListener("click", () => {
+      if (recorder && recorder.state === "recording") {
+        stopRecording();
+      } else {
+        startRecording();
+      }
+    });
+
+    function setVoicePlayButtonState(isPlaying) {
+      voicePlayBtn.classList.toggle("is-playing", isPlaying);
+      voicePlayBtn.textContent = isPlaying ? "暂停口播" : "播放口播";
+    }
+
+    function setAutoVoiceButtonBusy(isBusy) {
+      autoVoiceBtn.disabled = isBusy;
+      autoVoiceBtn.style.opacity = isBusy ? "0.72" : "1";
+      autoVoiceBtn.textContent = isBusy ? "文案口播录制中..." : "文案口播+自动录制";
+    }
+
+    function setGenVoiceButtonBusy(isBusy) {
+      genVoiceBtn.disabled = isBusy;
+      genVoiceBtn.classList.toggle("is-busy", isBusy);
+      genVoiceBtn.textContent = isBusy ? "文案转语音中..." : "文案转语音入库";
+    }
+
+    function stopTtsSpeech() {
+      if (!("speechSynthesis" in window)) return;
+      if (ttsUtterance || ttsActive) {
+        window.speechSynthesis.cancel();
+      }
+      ttsUtterance = null;
+      ttsActive = false;
+      ttsBoundaryPulse = 0;
+    }
+
+    function ensureSpeechAudioElement() {
+      if (speechAudio) return;
+      speechAudio = new Audio();
+      speechAudio.preload = "auto";
+      speechAudio.addEventListener("play", () => {
+        state.voicePlaying = true;
+        setVoicePlayButtonState(true);
+      });
+      speechAudio.addEventListener("pause", () => {
+        state.voicePlaying = false;
+        setVoicePlayButtonState(false);
+      });
+      speechAudio.addEventListener("ended", () => {
+        state.voicePlaying = false;
+        setVoicePlayButtonState(false);
+        tip.textContent = "口播已播放完成。";
+        if (autoRecordOnVoiceEnd && autoRecordVoiceMode === "upload" && recorder && recorder.state === "recording") {
+          autoRecordOnVoiceEnd = false;
+          autoRecordVoiceMode = "none";
+          setAutoVoiceButtonBusy(false);
+          stopRecording();
+        }
+      });
+    }
+
+    function ensureSpeechAnalyser() {
+      ensureSpeechAudioElement();
+
+      const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextCtor) {
+        throw new Error("AudioContext not supported");
+      }
+      if (!speechAudioContext) {
+        speechAudioContext = new AudioContextCtor();
+      }
+      if (!speechSourceNode) {
+        speechSourceNode = speechAudioContext.createMediaElementSource(speechAudio);
+        speechAnalyser = speechAudioContext.createAnalyser();
+        speechAnalyser.fftSize = 1024;
+        speechAnalyser.smoothingTimeConstant = 0.82;
+        speechWaveData = new Uint8Array(speechAnalyser.fftSize);
+        speechRecordDestination = speechAudioContext.createMediaStreamDestination();
+        speechSourceNode.connect(speechAnalyser);
+        speechSourceNode.connect(speechRecordDestination);
+        speechAnalyser.connect(speechAudioContext.destination);
+      }
+      return speechAudioContext;
+    }
+
+    function stopVoicePlayback() {
+      if (speechAudio) {
+        speechAudio.pause();
+        speechAudio.currentTime = 0;
+      }
+      stopTtsSpeech();
+      state.voicePlaying = false;
+      setVoicePlayButtonState(false);
+      lipSyncTarget = 0;
+      lipSyncEnergy = 0;
+      autoRecordOnVoiceEnd = false;
+      autoRecordVoiceMode = "none";
+      setAutoVoiceButtonBusy(false);
+    }
+
+    function loadVoiceTrack(file) {
+      if (!file) return;
+      ensureSpeechAudioElement();
+      stopVoicePlayback();
+      if (speechElementCaptureStream) {
+        speechElementCaptureStream.getTracks().forEach((t) => t.stop());
+        speechElementCaptureStream = null;
+      }
+      if (speechObjectUrl) {
+        URL.revokeObjectURL(speechObjectUrl);
+      }
+      speechObjectUrl = URL.createObjectURL(file);
+      speechAudio.src = speechObjectUrl;
+      speechAudio.load();
+      state.hasVoiceAudio = true;
+      state.voiceSource = "upload";
+      tip.textContent = "拜年语音已载入，点击“播放口播”让照片跟声音动起来。";
+    }
+
+    async function toggleVoicePlayback() {
+      if (ttsActive) {
+        stopTtsSpeech();
+        state.voicePlaying = false;
+        setVoicePlayButtonState(false);
+        tip.textContent = "自动口播已暂停。";
+        return;
+      }
+
+      if (!state.hasVoiceAudio || !speechAudio || !speechAudio.src) {
+        tip.textContent = "请先上传拜年语音。";
+        return;
+      }
+
+      if (!speechAudio.paused && !speechAudio.ended) {
+        speechAudio.pause();
+        tip.textContent = "口播已暂停。";
+        return;
+      }
+
+      try {
+        const ctx = ensureSpeechAnalyser();
+        if (ctx.state === "suspended") {
+          await ctx.resume();
+        }
+        stopTtsSpeech();
+        await speechAudio.play();
+        state.voiceSource = "upload";
+        tip.textContent = "口播进行中，人物口型已跟随语音。";
+      } catch {
+        tip.textContent = "无法播放语音，请检查音频文件或浏览器权限。";
+      }
+    }
+
+    function getChineseVoices() {
+      if (!("speechSynthesis" in window)) return [];
+      const voices = window.speechSynthesis.getVoices() || [];
+      const zhVoices = voices.filter((v) => /^zh/i.test(v.lang || ""));
+      return zhVoices.length ? zhVoices : voices;
+    }
+
+    function isMaleVoice(voice) {
+      const name = `${voice?.name || ""} ${voice?.lang || ""}`;
+      return /Yunxi|Yunjian|Yunhao|Yunze|male|man|男/i.test(name);
+    }
+
+    function isFemaleVoice(voice) {
+      const name = `${voice?.name || ""} ${voice?.lang || ""}`;
+      return /Xiaoxiao|Xiaoyi|Xiaohan|Xiaomeng|female|woman|女/i.test(name);
+    }
+
+    function resolveTtsVoicePlan(mode) {
+      const voices = getChineseVoices();
+      if (!voices.length) {
+        return { label: "默认音色", voices: [], mode: "female" };
+      }
+
+      const femaleVoices = voices.filter((v) => isFemaleVoice(v));
+      const maleVoices = voices.filter((v) => isMaleVoice(v));
+
+      if (mode === "male") {
+        const male = maleVoices[0] || voices[0];
+        return {
+          label: maleVoices.length ? "男声" : "男声（系统回退）",
+          voices: [male],
+          mode: "male"
+        };
+      }
+
+      if (mode === "multi") {
+        const queue = [];
+        if (femaleVoices[0]) queue.push(femaleVoices[0]);
+        if (maleVoices[0] && !queue.includes(maleVoices[0])) queue.push(maleVoices[0]);
+        for (const v of voices) {
+          if (queue.length >= 4) break;
+          if (!queue.includes(v)) queue.push(v);
+        }
+        if (!queue.length) queue.push(voices[0]);
+        return {
+          label: queue.length >= 2 ? "多人接力" : "多人接力（系统回退）",
+          voices: queue,
+          mode: "multi"
+        };
+      }
+
+      const female = femaleVoices[0] || voices[0];
+      return {
+        label: femaleVoices.length ? "女声" : "女声（系统回退）",
+        voices: [female],
+        mode: "female"
+      };
+    }
+
+    function splitTtsSegments(content) {
+      const cleaned = String(content || "").trim();
+      if (!cleaned) return [];
+      const parts = cleaned.match(/[^。！？!?；;，,]+[。！？!?；;，,]?/g) || [cleaned];
+      return parts
+        .map((v) => v.trim())
+        .filter(Boolean)
+        .map((v) => (v.length > 26 ? v.slice(0, 26) : v));
+    }
+
+    function estimateSpeechSeconds(text) {
+      const chars = (text || "").trim().length;
+      if (!chars) return RECORD_SECONDS;
+      return Math.max(6, Math.min(30, chars * 0.28 + 2));
+    }
+
+    function resolveCloudTtsVoice(mode) {
+      if (mode === "male") return "zh-CN-YunxiNeural";
+      if (mode === "multi") return "zh-CN-XiaoxiaoNeural";
+      return "zh-CN-XiaoxiaoNeural";
+    }
+
+    function normalizeTtsServiceText(text) {
+      const value = String(text || "").replace(/\s+/g, " ").trim();
+      if (!value) return "";
+      return value.length > 220 ? value.slice(0, 220) : value;
+    }
+
+    async function synthesizeCloudVoiceFile(text, mode = "female") {
+      const content = normalizeTtsServiceText(text);
+      if (!content) {
+        throw new Error("empty_text");
+      }
+      const voice = resolveCloudTtsVoice(mode);
+      // Same-origin backend endpoint to produce a real audio file, so recording can include sound.
+      const url = `/api/tts?voice=${encodeURIComponent(voice)}&text=${encodeURIComponent(content)}`;
+      const resp = await fetch(url, { method: "GET", cache: "no-store" });
+      if (!resp.ok) {
+        throw new Error(`tts_http_${resp.status}`);
+      }
+      const blob = await resp.blob();
+      if (!blob || blob.size < 1024) {
+        throw new Error("tts_blob_empty");
+      }
+      const mime = blob.type || "audio/mpeg";
+      const ext = mime.includes("wav") ? "wav" : (mime.includes("ogg") ? "ogg" : "mp3");
+      return new File([blob], `greeting-tts-${Date.now()}.${ext}`, { type: mime });
+    }
+
+    async function generateVoiceFromGreetingToUploadSlot() {
+      const text = state.personalGreeting || greetingInput.value || "";
+      const content = normalizeTtsServiceText(text);
+      if (!content) {
+        tip.textContent = "拜年文案为空，请先输入文案。";
+        return false;
+      }
+      setGenVoiceButtonBusy(true);
+      try {
+        tip.textContent = "正在将文案生成语音并自动填入拜年语音...";
+        const file = await synthesizeCloudVoiceFile(content, state.ttsMode || "female");
+        loadVoiceTrack(file);
+        tip.textContent = "文案语音已生成并自动填入“拜年语音”。";
+        return true;
+      } catch {
+        tip.textContent = "文案转语音失败，已保留系统口播兜底。";
+        return false;
+      } finally {
+        setGenVoiceButtonBusy(false);
+      }
+    }
+
+    async function startRecordingWithUploadedVoice() {
+      if (!state.hasVoiceAudio || !speechAudio || !speechAudio.src) return false;
+      const sec = Number.isFinite(speechAudio.duration) && speechAudio.duration > 0
+        ? Math.max(6, Math.min(90, speechAudio.duration + 1.2))
+        : RECORD_SECONDS;
+      const started = startRecording(sec);
+      if (!started) {
+        return false;
+      }
+      autoRecordOnVoiceEnd = true;
+      autoRecordVoiceMode = "upload";
+      try {
+        const ctx = ensureSpeechAnalyser();
+        if (ctx.state === "suspended") {
+          await ctx.resume();
+        }
+        await speechAudio.play();
+        state.voiceSource = "upload";
+        tip.textContent = "已开始自动口播+录制，语音结束后自动导出。";
+        return true;
+      } catch {
+        autoRecordOnVoiceEnd = false;
+        autoRecordVoiceMode = "none";
+        setAutoVoiceButtonBusy(false);
+        stopRecording();
+        tip.textContent = "语音播放失败，请重新上传后再试。";
+        return false;
+      }
+    }
+
+    function speakGreetingWithSystemTts(text, autoStopRecord = false, modeOverride = null) {
+      if (!("speechSynthesis" in window)) {
+        tip.textContent = "浏览器不支持文案转语音，请先上传语音文件。";
+        return false;
+      }
+      const content = (text || "").trim();
+      if (!content) {
+        tip.textContent = "拜年文案为空，请先输入文案。";
+        return false;
+      }
+
+      stopVoicePlayback();
+      if (speechAudio && !speechAudio.paused) {
+        speechAudio.pause();
+      }
+      window.speechSynthesis.cancel();
+
+      const plan = resolveTtsVoicePlan(modeOverride || state.ttsMode || "female");
+      const segments = plan.mode === "multi" ? splitTtsSegments(content) : [content];
+      const speakQueue = segments.length ? segments : [content];
+
+      const handleError = () => {
+        ttsActive = false;
+        ttsBoundaryPulse = 0;
+        ttsUtterance = null;
+        state.voicePlaying = false;
+        setVoicePlayButtonState(false);
+        autoRecordOnVoiceEnd = false;
+        autoRecordVoiceMode = "none";
+        setAutoVoiceButtonBusy(false);
+        tip.textContent = "自动口播失败，请尝试上传语音文件。";
+      };
+
+      const finalizeSuccess = () => {
+        ttsActive = false;
+        ttsBoundaryPulse = 0;
+        ttsUtterance = null;
+        state.voicePlaying = false;
+        setVoicePlayButtonState(false);
+        if (autoStopRecord && autoRecordOnVoiceEnd && autoRecordVoiceMode === "tts" && recorder && recorder.state === "recording") {
+          autoRecordOnVoiceEnd = false;
+          autoRecordVoiceMode = "none";
+          setAutoVoiceButtonBusy(false);
+          stopRecording();
+          tip.textContent = "文案口播完成，已导出视频。";
+          return;
+        }
+        tip.textContent = "文案口播已完成。";
+      };
+
+      const speakAt = (index) => {
+        if (index >= speakQueue.length) {
+          finalizeSuccess();
+          return;
+        }
+        const utterance = new SpeechSynthesisUtterance(speakQueue[index]);
+        const voice = plan.voices.length ? plan.voices[index % plan.voices.length] : null;
+        if (voice) {
+          utterance.voice = voice;
+          utterance.lang = voice.lang || "zh-CN";
+        } else {
+          utterance.lang = "zh-CN";
+        }
+        utterance.rate = plan.mode === "male" ? 0.98 : 1.03;
+        utterance.pitch = plan.mode === "male" ? 0.92 : 1.03;
+        utterance.volume = 1;
+        utterance.onstart = () => {
+          if (!ttsActive) {
+            ttsActive = true;
+            state.voicePlaying = true;
+            state.voiceSource = "tts";
+            setVoicePlayButtonState(true);
+            const ttsRecordNote = autoStopRecord && !state.hasVoiceAudio
+              ? "，提示：当前浏览器通常不会把系统TTS声音录入视频，建议先上传语音再录制"
+              : "";
+            tip.textContent = `正在自动口播文案（${plan.label}），口型已联动${ttsRecordNote}。`;
+          }
+        };
+        utterance.onboundary = () => {
+          ttsBoundaryPulse = 0.85;
+        };
+        utterance.onend = () => {
+          ttsUtterance = null;
+          speakAt(index + 1);
+        };
+        utterance.onerror = handleError;
+        ttsUtterance = utterance;
+        window.speechSynthesis.speak(utterance);
+      };
+
+      speakAt(0);
+      return true;
+    }
+
+    function startTtsOnlyPlayback() {
+      if (recorder && recorder.state === "recording") {
+        tip.textContent = "当前正在录制，请先停止录制后再用不录制口播。";
+        return;
+      }
+      const text = state.personalGreeting || greetingInput.value || "";
+      speakGreetingWithSystemTts(text, false);
+    }
+
+    async function startAutoVoiceAndRecord() {
+      const text = state.personalGreeting || greetingInput.value || "";
+      if (recorder && recorder.state === "recording") {
+        tip.textContent = "当前已在录制中，请先停止当前录制。";
+        return;
+      }
+      setAutoVoiceButtonBusy(true);
+
+      if (state.hasVoiceAudio && speechAudio && speechAudio.src) {
+        const okUpload = await startRecordingWithUploadedVoice();
+        if (!okUpload) {
+          setAutoVoiceButtonBusy(false);
+        }
+        return;
+      }
+
+      // No uploaded voice: try cloud TTS first, then auto-fill voice slot and record with audio.
+      const generated = await generateVoiceFromGreetingToUploadSlot();
+      if (generated && state.hasVoiceAudio && speechAudio && speechAudio.src) {
+        const okGenerated = await startRecordingWithUploadedVoice();
+        if (!okGenerated) {
+          setAutoVoiceButtonBusy(false);
+        }
+        return;
+      }
+
+      if (!("speechSynthesis" in window)) {
+        setAutoVoiceButtonBusy(false);
+        tip.textContent = "当前浏览器不支持文案转语音，请先上传语音后再一键录制。";
+        return;
+      }
+
+      const sec = estimateSpeechSeconds(text);
+      const started = startRecording(sec);
+      if (!started) {
+        setAutoVoiceButtonBusy(false);
+        return;
+      }
+      autoRecordOnVoiceEnd = true;
+      autoRecordVoiceMode = "tts";
+      const ok = speakGreetingWithSystemTts(text, true);
+      if (!ok) {
+        autoRecordOnVoiceEnd = false;
+        autoRecordVoiceMode = "none";
+        setAutoVoiceButtonBusy(false);
+        stopRecording();
+      }
+    }
+
+    function updateLipSync(dt) {
+      let target = 0;
+      if (speechAnalyser && speechAudio && !speechAudio.paused && !speechAudio.ended) {
+        if (!speechWaveData || speechWaveData.length !== speechAnalyser.fftSize) {
+          speechWaveData = new Uint8Array(speechAnalyser.fftSize);
+        }
+        speechAnalyser.getByteTimeDomainData(speechWaveData);
+        let sum = 0;
+        for (let i = 0; i < speechWaveData.length; i += 1) {
+          const sample = (speechWaveData[i] - 128) / 128;
+          sum += sample * sample;
+        }
+        const rms = Math.sqrt(sum / speechWaveData.length);
+        target = Math.min(1, Math.max(0, (rms - 0.012) * 14));
+      }
+      if (ttsActive) {
+        const ttsBase = 0.2 + Math.abs(Math.sin(state.elapsed * 9.5)) * 0.2;
+        target = Math.max(target, ttsBase + ttsBoundaryPulse * 0.65);
+        ttsBoundaryPulse = Math.max(0, ttsBoundaryPulse - dt * 2.6);
+      }
+      lipSyncTarget = target;
+      const damping = lipSyncTarget > lipSyncEnergy ? 16 : 9;
+      lipSyncEnergy = THREE.MathUtils.damp(lipSyncEnergy, lipSyncTarget, damping, dt);
+    }
+
+    function setPandaButtonState() {
+      pandaBtn.classList.toggle("is-active", state.pandaEnabled);
+      pandaBtn.textContent = state.pandaEnabled ? "熊猫戏耍：开启" : "熊猫戏耍：关闭";
+    }
+
+    function setPandaEffect(enabled, withTip = true) {
+      state.pandaEnabled = Boolean(enabled);
+      pandaGroup.visible = state.pandaEnabled;
+      setPandaButtonState();
+      if (withTip) {
+        tip.textContent = state.pandaEnabled
+          ? "熊猫戏耍特效已开启，竹林小队来拜年。"
+          : "熊猫戏耍特效已关闭。";
+      }
+    }
+
+    startBtn.addEventListener("click", () => {
+      state.mode = "gallop";
+      state.targetSpeedMultiplier = 1;
+      state.burstQueue += 10;
+      startBtn.textContent = "马到功成";
+      tip.textContent = "愿你新岁一路生花，旗开得胜。";
+    });
+
+    burstBtn.addEventListener("click", () => {
+      state.mode = "gallop";
+      state.targetSpeedMultiplier = Math.min(2.2, state.targetSpeedMultiplier + 0.34);
+      state.burstQueue += 6;
+    });
+
+    pandaBtn.addEventListener("click", () => {
+      setPandaEffect(!state.pandaEnabled, true);
+      if (state.pandaEnabled) {
+        state.burstQueue += 4;
+      }
+    });
+
+    modelBtn.addEventListener("click", () => {
+      state.horseModel = (state.horseModel + 1) % horseModelNames.length;
+      modelBtn.textContent = `切换马型：${horseModelNames[state.horseModel]}`;
+      rebuildHorses();
+      if (state.horseModel === 0 && !realisticHorseAsset) {
+        tip.textContent = "正在加载照片级马模型...";
+        ensureRealisticHorseAsset()
+          .then(() => {
+            if (state.horseModel === 0) {
+              rebuildHorses();
+              tip.textContent = "当前马型：照片写实马，已切换高精细模型。";
+            }
+          })
+          .catch(() => {
+            tip.textContent = "照片模型加载失败，已使用本地写实兜底模型。";
+          });
+      } else {
+        tip.textContent = `当前马型：${horseModelNames[state.horseModel]}，红旗已重新列阵。`;
+      }
+    });
+
+    ensureRealisticHorseAsset()
+      .then(() => {
+        if (state.horseModel === 0) {
+          rebuildHorses();
+          tip.textContent = "当前马型：照片写实马，已加载高精度版本。";
+        }
+      })
+      .catch(() => {
+        tip.textContent = "照片模型预加载失败，使用本地写实模型。";
+      });
+
+    window.addEventListener("pointermove", (event) => {
+      state.pointerX = (event.clientX / window.innerWidth) * 2 - 1;
+      state.pointerY = (event.clientY / window.innerHeight) * 2 - 1;
+    });
+
+    canvas.addEventListener("pointerdown", (event) => {
+      if (!state.mouthPickMode && !state.mouthDrawMode) return;
+      event.preventDefault();
+      if (state.mouthDrawMode) {
+        mouthDrawDrag.active = true;
+        mouthDrawDrag.startX = event.clientX;
+        mouthDrawDrag.startY = event.clientY;
+        mouthDrawDrag.endX = event.clientX;
+        mouthDrawDrag.endY = event.clientY;
+        updateMouthDrawPreview(event.clientX, event.clientY, event.clientX, event.clientY);
+        return;
+      }
+
+      const ok = pickMouthCenterFromScreen(event.clientX, event.clientY);
+      if (ok) {
+        setMouthPickMode(false);
+      } else {
+        tip.textContent = "没点到人像嘴巴区域，请再点一次人物嘴巴位置。";
+      }
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      if (!state.mouthDrawMode || !mouthDrawDrag.active) return;
+      mouthDrawDrag.endX = event.clientX;
+      mouthDrawDrag.endY = event.clientY;
+      updateMouthDrawPreview(mouthDrawDrag.startX, mouthDrawDrag.startY, mouthDrawDrag.endX, mouthDrawDrag.endY);
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (!state.mouthDrawMode || !mouthDrawDrag.active) return;
+      const ok = applyMouthRectFromScreenSelection(
+        mouthDrawDrag.startX,
+        mouthDrawDrag.startY,
+        mouthDrawDrag.endX,
+        mouthDrawDrag.endY
+      );
+      mouthDrawDrag.active = false;
+      hideMouthDrawBox();
+      setMouthDrawMode(false);
+      if (!ok) {
+        tip.textContent = "画框太小或未覆盖人像区域，请重新画嘴巴区域。";
+      }
+    });
+
+    window.addEventListener("keydown", async (event) => {
+      if (event.key === "Escape" && (state.mouthPickMode || state.mouthDrawMode)) {
+        mouthDrawDrag.active = false;
+        hideMouthDrawBox();
+        setMouthPickMode(false);
+        setMouthDrawMode(false);
+        tip.textContent = "已退出嘴型定位模式。";
+        return;
+      }
+      if (event.key.toLowerCase() === "f") {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      }
+    });
+
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", () => {
+      applyDeviceLayoutClass();
+      onResize();
+    });
+    window.addEventListener("beforeunload", () => {
+      if (speechElementCaptureStream) {
+        speechElementCaptureStream.getTracks().forEach((t) => t.stop());
+        speechElementCaptureStream = null;
+      }
+      if (cardObjectUrl) {
+        URL.revokeObjectURL(cardObjectUrl);
+        cardObjectUrl = "";
+      }
+    });
+
+    function onResize() {
+      applyDeviceLayoutClass();
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function getHorseCountForModel(modelType) {
+      return modelType === 0 ? 36 : state.horseCount;
+    }
+
+    function loadTexture(url) {
+      return new Promise((resolve, reject) => {
+        sharedTextureLoader.load(url, resolve, undefined, reject);
+      });
+    }
+
+    function loadTextureWithFallback(primaryUrl, fallbackUrl) {
+      return loadTexture(primaryUrl).catch(() => {
+        if (!fallbackUrl) {
+          throw new Error("texture_load_failed");
+        }
+        return loadTexture(fallbackUrl);
+      });
+    }
+
+    function preloadPhotorealGroundTextures() {
+      const colorUrl = "./assets/terrain/grasslight-big.jpg";
+      const normalUrl = "./assets/terrain/waternormals.jpg";
+      const colorFallback = "https://threejs.org/examples/textures/terrain/grasslight-big.jpg";
+      const normalFallback = "https://threejs.org/examples/textures/waternormals.jpg";
+
+      Promise.all([
+        loadTextureWithFallback(colorUrl, colorFallback),
+        loadTextureWithFallback(normalUrl, normalFallback)
+      ])
+        .then(([colorTex, normalTex]) => {
+          colorTex.colorSpace = THREE.SRGBColorSpace;
+          colorTex.wrapS = THREE.RepeatWrapping;
+          colorTex.wrapT = THREE.RepeatWrapping;
+          colorTex.repeat.set(14, 110);
+          normalTex.wrapS = THREE.RepeatWrapping;
+          normalTex.wrapT = THREE.RepeatWrapping;
+          normalTex.repeat.copy(colorTex.repeat);
+
+          const maxAniso = renderer.capabilities.getMaxAnisotropy();
+          colorTex.anisotropy = maxAniso;
+          normalTex.anisotropy = maxAniso;
+
+          activeGroundMap = colorTex;
+          activeGroundNormalMap = normalTex;
+          groundMaterial.map = colorTex;
+          groundMaterial.normalMap = normalTex;
+          groundMaterial.normalScale = new THREE.Vector2(0.22, 0.22);
+          groundMaterial.roughness = 0.93;
+          groundMaterial.metalness = 0.01;
+          groundMaterial.color.set(0xa2ef56);
+          groundMaterial.emissive.set(0x256114);
+          groundMaterial.emissiveIntensity = 0.18;
+          groundMaterial.needsUpdate = true;
+        })
+        .catch(() => {
+          // Fallback keeps procedural terrain texture.
+        });
+    }
+
+    function shortName(value) {
+      const trimmed = (value || "张三").trim();
+      if (!trimmed) return "张三";
+      if (trimmed.length <= 4) return trimmed;
+      return trimmed.slice(0, 4);
+    }
+
+    function renderCanvasTexture(width, height, painter) {
+      const c = document.createElement("canvas");
+      c.width = width;
+      c.height = height;
+      const ctx = c.getContext("2d");
+      painter(ctx, width, height);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function createDefaultPortraitTexture(name) {
+      const label = shortName(name);
+      return renderCanvasTexture(640, 800, (ctx, w, h) => {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, "#7f121a");
+        g.addColorStop(1, "#d03d2f");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = "rgba(255,220,140,0.22)";
+        for (let i = 0; i < 36; i += 1) {
+          const x = Math.random() * w;
+          const y = Math.random() * h;
+          const r = 6 + Math.random() * 18;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.strokeStyle = "#f6d182";
+        ctx.lineWidth = 12;
+        ctx.strokeRect(24, 24, w - 48, h - 48);
+
+        ctx.fillStyle = "#ffe6b1";
+        ctx.font = "700 64px 'Noto Serif SC', serif";
+        ctx.textAlign = "center";
+        ctx.fillText("上传你的照片", w / 2, h / 2 - 40);
+        ctx.font = "700 160px 'Noto Serif SC', serif";
+        ctx.fillText(label, w / 2, h / 2 + 170);
+      });
+    }
+
+    function clampValue(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function hideMouthDrawBox() {
+      mouthDrawBox.style.display = "none";
+      mouthDrawBox.style.width = "0";
+      mouthDrawBox.style.height = "0";
+    }
+
+    function getPortraitScreenRect() {
+      if (!personal3D?.portrait) return null;
+      const canvasRect = canvas.getBoundingClientRect();
+      if (!canvasRect.width || !canvasRect.height) return null;
+      const geom = personal3D.portrait.geometry;
+      const halfW = (geom.parameters?.width || 4.1) * 0.5;
+      const halfH = (geom.parameters?.height || 5.4) * 0.5;
+      const corners = [
+        new THREE.Vector3(-halfW, -halfH, 0),
+        new THREE.Vector3(-halfW, halfH, 0),
+        new THREE.Vector3(halfW, -halfH, 0),
+        new THREE.Vector3(halfW, halfH, 0)
+      ];
+      let minX = Number.POSITIVE_INFINITY;
+      let minY = Number.POSITIVE_INFINITY;
+      let maxX = Number.NEGATIVE_INFINITY;
+      let maxY = Number.NEGATIVE_INFINITY;
+      for (const corner of corners) {
+        corner.applyMatrix4(personal3D.portrait.matrixWorld).project(camera);
+        const sx = (corner.x + 1) * 0.5 * canvasRect.width + canvasRect.left;
+        const sy = (1 - corner.y) * 0.5 * canvasRect.height + canvasRect.top;
+        minX = Math.min(minX, sx);
+        minY = Math.min(minY, sy);
+        maxX = Math.max(maxX, sx);
+        maxY = Math.max(maxY, sy);
+      }
+      const width = maxX - minX;
+      const height = maxY - minY;
+      if (width <= 6 || height <= 6) return null;
+      return { minX, minY, maxX, maxY, width, height, canvasRect };
+    }
+
+    function updateMouthInteractionUi() {
+      const pickOn = state.mouthPickMode;
+      const drawOn = state.mouthDrawMode;
+      mouthPickBtn.classList.toggle("is-active", pickOn);
+      mouthPickBtn.textContent = pickOn ? "请点击画面里嘴巴位置..." : "点图定位嘴巴中心";
+      mouthDrawBtn.classList.toggle("is-active", drawOn);
+      mouthDrawBtn.textContent = drawOn ? "拖拽中：松开完成画嘴巴" : "画嘴巴区域";
+      const interacting = pickOn || drawOn;
+      actionsPanel.style.pointerEvents = interacting ? "none" : "auto";
+      canvas.style.cursor = interacting ? "crosshair" : "";
+      if (!drawOn && !mouthDrawDrag.active) {
+        hideMouthDrawBox();
+      }
+    }
+
+    function setMouthPickMode(enabled) {
+      state.mouthPickMode = Boolean(enabled);
+      if (state.mouthPickMode) {
+        state.mouthDrawMode = false;
+        mouthDrawDrag.active = false;
+      }
+      updateMouthInteractionUi();
+    }
+
+    function setMouthDrawMode(enabled) {
+      state.mouthDrawMode = Boolean(enabled);
+      if (state.mouthDrawMode) {
+        state.mouthPickMode = false;
+      } else {
+        mouthDrawDrag.active = false;
+      }
+      syncMouthTuneControls();
+      updateMouthInteractionUi();
+    }
+
+    function applyMouthStateToAnimator() {
+      if (!portraitAnimator) return;
+      portraitAnimator.mouthCenterX = state.mouthCenterX;
+      portraitAnimator.mouthCenterY = state.mouthCenterY;
+      portraitAnimator.mouthWidth = state.mouthWidth;
+      portraitAnimator.mouthHeight = state.mouthHeight;
+    }
+
+    function syncMouthTuneControls() {
+      mouthXInput.value = String(Math.round(state.mouthCenterX * 100));
+      mouthYInput.value = String(Math.round(state.mouthCenterY * 100));
+      mouthWInput.value = String(Math.round(state.mouthWidth * 100));
+      mouthHInput.value = String(Math.round(state.mouthHeight * 100));
+      mouthGuideToggle.checked = state.showMouthGuide;
+      mouthXValue.textContent = `${Math.round(state.mouthCenterX * 100)}%`;
+      mouthYValue.textContent = `${Math.round(state.mouthCenterY * 100)}%`;
+      mouthWValue.textContent = `${Math.round(state.mouthWidth * 100)}%`;
+      mouthHValue.textContent = `${Math.round(state.mouthHeight * 100)}%`;
+    }
+
+    function applyMouthTuneFromControls() {
+      state.mouthCenterX = clampValue(Number(mouthXInput.value) / 100, 0.2, 0.8);
+      state.mouthCenterY = clampValue(Number(mouthYInput.value) / 100, 0.45, 0.86);
+      state.mouthWidth = clampValue(Number(mouthWInput.value) / 100, 0.1, 0.42);
+      state.mouthHeight = clampValue(Number(mouthHInput.value) / 100, 0.05, 0.26);
+      state.showMouthGuide = mouthGuideToggle.checked;
+      applyMouthStateToAnimator();
+      syncMouthTuneControls();
+    }
+
+    function pickMouthCenterFromScreen(clientX, clientY) {
+      if (!portraitAnimator || !state.hasCustomPhoto) return false;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return false;
+      const x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      if (x < -1 || x > 1 || y < -1 || y > 1) return false;
+
+      pointerNdc.set(x, y);
+      pointerRaycaster.setFromCamera(pointerNdc, camera);
+      const hits = pointerRaycaster.intersectObject(personal3D.portrait, false);
+      let uv = hits.length && hits[0].uv ? hits[0].uv : null;
+      let coarseFallback = false;
+
+      if (!uv) {
+        const invWorld = personal3D.portrait.matrixWorld.clone().invert();
+        const localOrigin = pointerRaycaster.ray.origin.clone().applyMatrix4(invWorld);
+        const localDir = pointerRaycaster.ray.direction.clone().transformDirection(invWorld);
+        if (Math.abs(localDir.z) > 1e-6) {
+          const t = -localOrigin.z / localDir.z;
+          if (t > 0) {
+            const hitPoint = localOrigin.add(localDir.multiplyScalar(t));
+            const geom = personal3D.portrait.geometry;
+            const halfW = (geom.parameters?.width || 4.1) * 0.5;
+            const halfH = (geom.parameters?.height || 5.4) * 0.5;
+            if (
+              hitPoint.x >= -halfW && hitPoint.x <= halfW
+              && hitPoint.y >= -halfH && hitPoint.y <= halfH
+            ) {
+              uv = new THREE.Vector2(
+                (hitPoint.x + halfW) / (halfW * 2),
+                (hitPoint.y + halfH) / (halfH * 2)
+              );
+            }
+          }
+        }
+      }
+      if (!uv) {
+        const screenBox = getPortraitScreenRect();
+        if (
+          screenBox
+          && clientX >= screenBox.minX && clientX <= screenBox.maxX
+          && clientY >= screenBox.minY && clientY <= screenBox.maxY
+        ) {
+          const u = (clientX - screenBox.minX) / screenBox.width;
+          const vTop = (clientY - screenBox.minY) / screenBox.height;
+          uv = new THREE.Vector2(u, 1 - vTop);
+        }
+      }
+      if (!uv) {
+        const u = clampValue((clientX - rect.left) / rect.width, 0, 1);
+        const vTop = clampValue((clientY - rect.top) / rect.height, 0, 1);
+        uv = new THREE.Vector2(u, 1 - vTop);
+        coarseFallback = true;
+      }
+
+      state.mouthCenterX = clampValue(uv.x, 0.2, 0.8);
+      state.mouthCenterY = clampValue(1 - uv.y, 0.45, 0.86);
+      state.showMouthGuide = false;
+      applyMouthStateToAnimator();
+      syncMouthTuneControls();
+      if (coarseFallback) {
+        tip.textContent = `已按点击位置粗定位：X ${Math.round(state.mouthCenterX * 100)}%，Y ${Math.round(state.mouthCenterY * 100)}%，可再微调滑杆。`;
+      } else {
+        tip.textContent = `嘴型中心已定位：X ${Math.round(state.mouthCenterX * 100)}%，Y ${Math.round(state.mouthCenterY * 100)}%。`;
+      }
+      return true;
+    }
+
+    function updateMouthDrawPreview(startX, startY, endX, endY) {
+      const left = Math.min(startX, endX);
+      const top = Math.min(startY, endY);
+      const width = Math.abs(endX - startX);
+      const height = Math.abs(endY - startY);
+      mouthDrawBox.style.display = "block";
+      mouthDrawBox.style.left = `${left}px`;
+      mouthDrawBox.style.top = `${top}px`;
+      mouthDrawBox.style.width = `${width}px`;
+      mouthDrawBox.style.height = `${height}px`;
+    }
+
+    function applyMouthRectFromScreenSelection(startX, startY, endX, endY) {
+      const screenBox = getPortraitScreenRect();
+      const fallbackRect = canvas.getBoundingClientRect();
+      const canvasBase = {
+        minX: fallbackRect.left,
+        minY: fallbackRect.top,
+        maxX: fallbackRect.right,
+        maxY: fallbackRect.bottom,
+        width: fallbackRect.width,
+        height: fallbackRect.height
+      };
+
+      let base = screenBox || canvasBase;
+      let left = Math.max(base.minX, Math.min(startX, endX));
+      let top = Math.max(base.minY, Math.min(startY, endY));
+      let right = Math.min(base.maxX, Math.max(startX, endX));
+      let bottom = Math.min(base.maxY, Math.max(startY, endY));
+      let selW = Math.max(0, right - left);
+      let selH = Math.max(0, bottom - top);
+      let coarseFallback = false;
+
+      if (selW < 6 || selH < 6 || base.width <= 0 || base.height <= 0) {
+        base = canvasBase;
+        left = Math.max(base.minX, Math.min(startX, endX));
+        top = Math.max(base.minY, Math.min(startY, endY));
+        right = Math.min(base.maxX, Math.max(startX, endX));
+        bottom = Math.min(base.maxY, Math.max(startY, endY));
+        selW = Math.max(0, right - left);
+        selH = Math.max(0, bottom - top);
+        coarseFallback = true;
+      }
+      if (selW < 6 || selH < 6 || base.width <= 0 || base.height <= 0) {
+        return false;
+      }
+
+      const centerX = left + selW * 0.5;
+      const centerY = top + selH * 0.5;
+      const u = clampValue((centerX - base.minX) / base.width, 0, 1);
+      const vTop = clampValue((centerY - base.minY) / base.height, 0, 1);
+      const w = clampValue(selW / base.width, 0.1, 0.42);
+      const h = clampValue(selH / base.height, 0.05, 0.26);
+
+      state.mouthCenterX = clampValue(u, 0.2, 0.8);
+      state.mouthCenterY = clampValue(vTop, 0.45, 0.86);
+      state.mouthWidth = w;
+      state.mouthHeight = h;
+      state.showMouthGuide = true;
+      applyMouthStateToAnimator();
+      syncMouthTuneControls();
+      if (coarseFallback) {
+        tip.textContent = `已按画框粗定位：X ${Math.round(state.mouthCenterX * 100)}%，Y ${Math.round(state.mouthCenterY * 100)}%，可再微调。`;
+      } else {
+        tip.textContent = `已画嘴巴区域：X ${Math.round(state.mouthCenterX * 100)}%，Y ${Math.round(state.mouthCenterY * 100)}%，宽 ${Math.round(state.mouthWidth * 100)}%。`;
+      }
+      return true;
+    }
+
+    function createAnimatedPortraitTexture(img) {
+      const size = 900;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+
+      return {
+        img,
+        canvas,
+        ctx,
+        size,
+        texture,
+        elapsed: 0,
+        phase: Math.random() * Math.PI * 2,
+        mouthCenterX: state.mouthCenterX,
+        mouthCenterY: state.mouthCenterY,
+        mouthWidth: state.mouthWidth,
+        mouthHeight: state.mouthHeight
+      };
+    }
+
+    function updateAnimatedPortrait(dt) {
+      if (!portraitAnimator || !state.hasCustomPhoto) {
+        personal3D.portrait.position.z = 0.14;
+        personal3D.portrait.rotation.x = 0;
+        personal3D.portrait.rotation.y = 0;
+        personal3D.portrait.scale.set(1, 1, 1);
+        return;
+      }
+
+      portraitAnimator.elapsed += dt;
+      const { ctx, size, img } = portraitAnimator;
+
+      ctx.clearRect(0, 0, size, size);
+      ctx.save();
+      ctx.translate(size * 0.5, size * 0.5);
+
+      // Use contain-scale to keep the whole photo visible (no Ken Burns crop effect).
+      const baseScale = Math.min(size / img.width, size / img.height) * 0.96;
+      const drawW = img.width * baseScale;
+      const drawH = img.height * baseScale;
+      const drawX = -drawW * 0.5;
+      const drawY = -drawH * 0.5;
+
+      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+      const mouthOpen = Math.min(1, lipSyncEnergy * 1.22);
+      const dstX = drawX + drawW * (portraitAnimator.mouthCenterX - portraitAnimator.mouthWidth * 0.5);
+      const dstY = drawY + drawH * (portraitAnimator.mouthCenterY - portraitAnimator.mouthHeight * 0.5);
+      const dstW = drawW * portraitAnimator.mouthWidth;
+      const dstH = drawH * portraitAnimator.mouthHeight;
+
+      if (mouthOpen > 0.018) {
+        // Mouth-only deformation: limit the animated area to a small inner band,
+        // so cheeks/nose/chin around the mouth stay stable.
+        const srcX = img.width * (portraitAnimator.mouthCenterX - portraitAnimator.mouthWidth * 0.5);
+        const srcY = img.height * (portraitAnimator.mouthCenterY - portraitAnimator.mouthHeight * 0.5);
+        const srcW = img.width * portraitAnimator.mouthWidth;
+        const srcH = img.height * portraitAnimator.mouthHeight;
+
+        const bandRatioW = 0.56;
+        const bandRatioH = 0.36;
+        const bandX = dstX + dstW * (1 - bandRatioW) * 0.5;
+        const bandY = dstY + dstH * 0.56 - dstH * bandRatioH * 0.5;
+        const bandW = dstW * bandRatioW;
+        const bandH = dstH * bandRatioH;
+        const srcBandX = srcX + srcW * (1 - bandRatioW) * 0.5;
+        const srcBandY = srcY + srcH * 0.56 - srcH * bandRatioH * 0.5;
+        const srcBandW = srcW * bandRatioW;
+        const srcBandH = srcH * bandRatioH;
+
+        const openScale = 1 + mouthOpen * 0.58;
+        const mouthDrop = bandH * mouthOpen * 0.28;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(
+          bandX + bandW * 0.5,
+          bandY + bandH * 0.52,
+          bandW * 0.52,
+          bandH * (0.45 + mouthOpen * 0.5),
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.clip();
+        ctx.globalAlpha = 0.95;
+        ctx.drawImage(
+          img,
+          srcBandX,
+          srcBandY,
+          srcBandW,
+          srcBandH,
+          bandX,
+          bandY - mouthDrop * 0.1,
+          bandW,
+          bandH * openScale
+        );
+        ctx.restore();
+
+        ctx.globalAlpha = 0.32 + mouthOpen * 0.42;
+        ctx.fillStyle = "#3d0909";
+        ctx.beginPath();
+        ctx.ellipse(
+          dstX + dstW * 0.5,
+          dstY + dstH * 0.58,
+          dstW * 0.19,
+          dstH * (0.06 + mouthOpen * 0.34),
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      if (state.showMouthGuide) {
+        ctx.fillStyle = "rgba(255, 0, 0, 0.3)";
+        ctx.fillRect(dstX, dstY, dstW, dstH);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(255, 18, 18, 0.98)";
+        ctx.strokeRect(dstX, dstY, dstW, dstH);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+        ctx.strokeRect(dstX, dstY, dstW, dstH);
+      }
+      ctx.restore();
+
+      portraitAnimator.texture.needsUpdate = true;
+
+      // Keep portrait stable and clear; only mouth shape changes with voice.
+      personal3D.portrait.position.z = 0.14;
+      personal3D.portrait.rotation.y = 0;
+      personal3D.portrait.rotation.x = 0;
+      personal3D.portrait.scale.set(1, 1, 1);
+    }
+
+    function createNameTexture(name) {
+      const label = `${shortName(name)} 给您拜年`;
+      return renderCanvasTexture(1024, 220, (ctx, w, h) => {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, "#d29a3e");
+        g.addColorStop(1, "#f3cf7e");
+        ctx.fillStyle = g;
+        roundRect(ctx, 8, 8, w - 16, h - 16, 52, true, false);
+        ctx.strokeStyle = "#7d3215";
+        ctx.lineWidth = 8;
+        roundRect(ctx, 22, 20, w - 44, h - 40, 40, false, true);
+        ctx.fillStyle = "#5a1a10";
+        ctx.font = "900 84px 'Noto Serif SC', serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, w / 2, h / 2 + 6);
+      });
+    }
+
+    function createGreetingTexture(text) {
+      const content = (text || "").trim() || "新春快乐，万事顺意！";
+      return renderCanvasTexture(1280, 320, (ctx, w, h) => {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, "#fff5dc");
+        g.addColorStop(1, "#ffe7b3");
+        ctx.fillStyle = g;
+        roundRect(ctx, 10, 12, w - 20, h - 24, 42, true, false);
+        ctx.strokeStyle = "#d79b3c";
+        ctx.lineWidth = 10;
+        roundRect(ctx, 22, 24, w - 44, h - 48, 30, false, true);
+        ctx.fillStyle = "#7e2515";
+        ctx.font = "700 64px 'Noto Serif SC', serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(content.slice(0, 24), w / 2, h / 2 + 6);
+      });
+    }
+
+    function seededRandom(seedText) {
+      let seed = 2166136261;
+      for (let i = 0; i < seedText.length; i += 1) {
+        seed ^= seedText.charCodeAt(i);
+        seed = Math.imul(seed, 16777619);
+      }
+      return () => {
+        seed += seed << 13;
+        seed ^= seed >>> 7;
+        seed += seed << 3;
+        seed ^= seed >>> 17;
+        seed += seed << 5;
+        return ((seed >>> 0) % 100000) / 100000;
+      };
+    }
+
+    function createPseudoQrTexture(payload) {
+      const rand = seededRandom(payload || "happy-new-year");
+      return renderCanvasTexture(512, 512, (ctx, w, h) => {
+        ctx.fillStyle = "#fffef6";
+        ctx.fillRect(0, 0, w, h);
+        const modules = 33;
+        const m = Math.floor(w / modules);
+
+        function drawFinder(x, y) {
+          ctx.fillStyle = "#111";
+          ctx.fillRect(x * m, y * m, m * 7, m * 7);
+          ctx.fillStyle = "#fff";
+          ctx.fillRect((x + 1) * m, (y + 1) * m, m * 5, m * 5);
+          ctx.fillStyle = "#111";
+          ctx.fillRect((x + 2) * m, (y + 2) * m, m * 3, m * 3);
+        }
+
+        drawFinder(1, 1);
+        drawFinder(modules - 8, 1);
+        drawFinder(1, modules - 8);
+
+        ctx.fillStyle = "#161616";
+        for (let y = 0; y < modules; y += 1) {
+          for (let x = 0; x < modules; x += 1) {
+            const inFinder = (x <= 8 && y <= 8) || (x >= modules - 9 && y <= 8) || (x <= 8 && y >= modules - 9);
+            if (inFinder) continue;
+            if (rand() > 0.58) {
+              ctx.fillRect(x * m, y * m, m, m);
+            }
+          }
+        }
+
+        ctx.fillStyle = "#7b2a15";
+        ctx.font = "700 26px 'Noto Serif SC', serif";
+        ctx.textAlign = "center";
+        ctx.fillText("拜年码", w / 2, h - 18);
+      });
+    }
+
+    function replaceMaterialTexture(mat, tex) {
+      if (mat.map && mat.map !== tex) {
+        mat.map.dispose();
+      }
+      mat.map = tex;
+      mat.needsUpdate = true;
+    }
+
+    function createPersonal3D() {
+      const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(4.5, 5.9, 0.25),
+        new THREE.MeshStandardMaterial({ color: 0xd3a24a, roughness: 0.35, metalness: 0.65 })
+      );
+      personalGroup.add(frame);
+
+      const portraitMat = new THREE.MeshBasicMaterial({ map: createDefaultPortraitTexture(state.personalName) });
+      const portrait = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 5.4), portraitMat);
+      portrait.position.z = 0.14;
+      personalGroup.add(portrait);
+
+      const nameMat = new THREE.MeshBasicMaterial({ map: createNameTexture(state.personalName), transparent: true });
+      const namePlate = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.9), nameMat);
+      namePlate.position.set(0, 3.55, 0.15);
+      personalGroup.add(namePlate);
+
+      const greetingMat = new THREE.MeshBasicMaterial({ map: createGreetingTexture(state.personalGreeting), transparent: true });
+      const greetingPlate = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 1.55), greetingMat);
+      greetingPlate.position.set(2.2, -0.58, 0.08);
+      greetingPlate.rotation.y = -0.14;
+      personalGroup.add(greetingPlate);
+
+      const qrMat = new THREE.MeshBasicMaterial({ map: createPseudoQrTexture(`${state.personalName}|${state.personalGreeting}`) });
+      const qrPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), qrMat);
+      qrPlate.position.set(-2.9, -2.06, 0.1);
+      qrPlate.visible = state.showQr;
+      personalGroup.add(qrPlate);
+
+      const halo = new THREE.Mesh(
+        new THREE.RingGeometry(2.75, 3.1, 64),
+        new THREE.MeshBasicMaterial({ color: 0xf9d68e, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
+      );
+      halo.position.set(0, 0.2, -0.07);
+      personalGroup.add(halo);
+
+      return {
+        portrait,
+        portraitMat,
+        namePlate,
+        nameMat,
+        greetingPlate,
+        greetingMat,
+        qrPlate,
+        qrMat,
+        halo
+      };
+    }
+
+    function refreshPersonal3D() {
+      replaceMaterialTexture(personal3D.nameMat, createNameTexture(state.personalName));
+      replaceMaterialTexture(personal3D.greetingMat, createGreetingTexture(state.personalGreeting));
+      replaceMaterialTexture(personal3D.qrMat, createPseudoQrTexture(`${state.personalName}|${state.personalGreeting}`));
+      personal3D.qrPlate.visible = state.showQr;
+      if (!state.hasCustomPhoto) {
+        portraitAnimator = null;
+        replaceMaterialTexture(personal3D.portraitMat, createDefaultPortraitTexture(state.personalName));
+      }
+    }
+
+    function loadPersonalPhoto(file) {
+      if (!file) return;
+      setMouthPickMode(false);
+      setMouthDrawMode(false);
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          portraitAnimator = createAnimatedPortraitTexture(img);
+          applyMouthStateToAnimator();
+          updateAnimatedPortrait(0);
+          replaceMaterialTexture(personal3D.portraitMat, portraitAnimator.texture);
+          state.hasCustomPhoto = true;
+          tip.textContent = `已更新${shortName(state.personalName)}的照片，可用“嘴型对齐”微调口型位置。`;
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetPersonalProfile() {
+      stopVoicePlayback();
+      state.personalName = DEFAULT_NAME;
+      state.personalGreeting = buildDefaultGreeting(DEFAULT_NAME);
+      state.greetingAuto = true;
+      state.showQr = true;
+      state.hasCustomPhoto = false;
+      state.hasVoiceAudio = false;
+      state.voiceSource = "none";
+      state.ttsMode = "female";
+      state.mouthCenterX = 0.5;
+      state.mouthCenterY = 0.71;
+      state.mouthWidth = 0.22;
+      state.mouthHeight = 0.11;
+      state.showMouthGuide = false;
+      setMouthPickMode(false);
+      setMouthDrawMode(false);
+      if (speechAudio) {
+        speechAudio.removeAttribute("src");
+        speechAudio.load();
+      }
+      if (speechObjectUrl) {
+        URL.revokeObjectURL(speechObjectUrl);
+        speechObjectUrl = "";
+      }
+      if (speechElementCaptureStream) {
+        speechElementCaptureStream.getTracks().forEach((t) => t.stop());
+        speechElementCaptureStream = null;
+      }
+      if (cardObjectUrl) {
+        URL.revokeObjectURL(cardObjectUrl);
+        cardObjectUrl = "";
+      }
+      lastCardBlob = null;
+      voiceInput.value = "";
+      ttsModeSelect.value = "female";
+      setVoicePlayButtonState(false);
+      nameInput.value = state.personalName;
+      greetingInput.value = state.personalGreeting;
+      qrToggle.checked = true;
+      syncMouthTuneControls();
+      refreshPersonal3D();
+      tip.textContent = "已恢复默认个人元素。";
+    }
+
+    function bindPersonalControls() {
+      state.personalName = nameInput.value.trim() || DEFAULT_NAME;
+      state.personalGreeting = greetingInput.value.trim() || "新春快乐，万事顺意！";
+      state.greetingAuto = greetingInput.value.trim() === buildDefaultGreeting(state.personalName);
+      state.showQr = qrToggle.checked;
+      state.ttsMode = ttsModeSelect.value || "female";
+      syncMouthTuneControls();
+      refreshPersonal3D();
+
+      nameInput.addEventListener("input", () => {
+        const prevName = state.personalName;
+        const nextName = nameInput.value.trim() || DEFAULT_NAME;
+        state.personalName = nextName;
+        if (state.greetingAuto || greetingInput.value.trim() === buildDefaultGreeting(prevName)) {
+          const nextGreeting = buildDefaultGreeting(nextName);
+          greetingInput.value = nextGreeting;
+          state.personalGreeting = nextGreeting;
+          state.greetingAuto = true;
+        }
+        refreshPersonal3D();
+      });
+
+      greetingInput.addEventListener("input", () => {
+        state.personalGreeting = greetingInput.value.trim() || "新春快乐，万事顺意！";
+        state.greetingAuto = greetingInput.value.trim() === buildDefaultGreeting(state.personalName);
+        refreshPersonal3D();
+      });
+
+      qrToggle.addEventListener("change", () => {
+        state.showQr = qrToggle.checked;
+        personal3D.qrPlate.visible = state.showQr;
+      });
+
+      photoBtn.addEventListener("click", () => {
+        photoInput.click();
+      });
+
+      voiceBtn.addEventListener("click", () => {
+        voiceInput.click();
+      });
+
+      photoInput.addEventListener("change", () => {
+        const file = photoInput.files && photoInput.files[0];
+        if (file) {
+          loadPersonalPhoto(file);
+        }
+      });
+
+      voiceInput.addEventListener("change", () => {
+        const file = voiceInput.files && voiceInput.files[0];
+        if (file) {
+          loadVoiceTrack(file);
+        }
+      });
+
+      voicePlayBtn.addEventListener("click", () => {
+        toggleVoicePlayback();
+      });
+
+      autoVoiceBtn.addEventListener("click", () => {
+        startAutoVoiceAndRecord();
+      });
+
+      genVoiceBtn.addEventListener("click", () => {
+        generateVoiceFromGreetingToUploadSlot();
+      });
+
+      cardBtn.addEventListener("click", () => {
+        generateGreetingCardAndDownload();
+      });
+
+      shareBtn.addEventListener("click", () => {
+        shareGreetingCard();
+      });
+
+      ttsOnlyBtn.addEventListener("click", () => {
+        startTtsOnlyPlayback();
+      });
+
+      ttsModeSelect.addEventListener("change", () => {
+        state.ttsMode = ttsModeSelect.value || "female";
+        tip.textContent = `已切换口播音色：${ttsModeSelect.options[ttsModeSelect.selectedIndex]?.text || "默认"}。`;
+      });
+
+      mouthXInput.addEventListener("input", applyMouthTuneFromControls);
+      mouthYInput.addEventListener("input", applyMouthTuneFromControls);
+      mouthWInput.addEventListener("input", applyMouthTuneFromControls);
+      mouthHInput.addEventListener("input", applyMouthTuneFromControls);
+      mouthGuideToggle.addEventListener("change", applyMouthTuneFromControls);
+      mouthPickBtn.addEventListener("click", () => {
+        if (!state.hasCustomPhoto || !portraitAnimator) {
+          tip.textContent = "请先上传照片，再使用点图定位嘴巴。";
+          return;
+        }
+        setMouthPickMode(!state.mouthPickMode);
+        if (state.mouthPickMode) {
+          setMouthDrawMode(false);
+          tip.textContent = "请点击画面里人物嘴巴位置，系统将自动对齐。";
+        } else {
+          tip.textContent = "已退出点图定位模式。";
+        }
+      });
+
+      mouthDrawBtn.addEventListener("click", () => {
+        if (!state.hasCustomPhoto || !portraitAnimator) {
+          tip.textContent = "请先上传照片，再使用画框定位嘴巴。";
+          return;
+        }
+
+        // Toggle behavior: first click show guide (and enable draw mode), second click hide guide.
+        if (state.mouthDrawMode || state.showMouthGuide) {
+          setMouthDrawMode(false);
+          state.showMouthGuide = false;
+          syncMouthTuneControls();
+          tip.textContent = "已隐藏嘴巴参考框。";
+          return;
+        }
+
+        setMouthDrawMode(true);
+        setMouthPickMode(false);
+        state.showMouthGuide = true;
+        syncMouthTuneControls();
+        tip.textContent = "已显示嘴巴参考框。可直接拖拽重画区域，或再点一次隐藏。";
+      });
+
+      resetBtn.addEventListener("click", resetPersonalProfile);
+    }
+
+    function ensureRealisticHorseAsset() {
+      if (realisticHorseAsset) {
+        return Promise.resolve(realisticHorseAsset);
+      }
+      if (realisticHorseLoadPromise) {
+        return realisticHorseLoadPromise;
+      }
+
+      const tryLoadHorse = (url, isFallback = false) => new Promise((resolve, reject) => {
+        realisticHorseLoader.load(
+          url,
+          (gltf) => {
+            const template = gltf.scene;
+            template.traverse((node) => {
+              if (node.isMesh) {
+                node.castShadow = true;
+                node.receiveShadow = true;
+                if (node.material) {
+                  if (Array.isArray(node.material)) {
+                    node.material = node.material.map((m) => m.clone());
+                    node.material.forEach((m) => {
+                      if ("roughness" in m) m.roughness = Math.max(0.35, m.roughness ?? 0.6);
+                      if ("metalness" in m) m.metalness = Math.min(0.12, m.metalness ?? 0.05);
+                    });
+                  } else {
+                    node.material = node.material.clone();
+                    if ("roughness" in node.material) node.material.roughness = Math.max(0.35, node.material.roughness ?? 0.6);
+                    if ("metalness" in node.material) node.material.metalness = Math.min(0.12, node.material.metalness ?? 0.05);
+                  }
+                }
+              }
+            });
+
+            const bbox = new THREE.Box3().setFromObject(template);
+            const size = new THREE.Vector3();
+            bbox.getSize(size);
+            const scale = size.y > 0 ? HORSE_TARGET_HEIGHT / size.y : 1;
+            const yOffset = -bbox.min.y * scale;
+
+            realisticHorseAsset = {
+              template,
+              clip: gltf.animations?.[0] || null,
+              scale,
+              yOffset
+            };
+            resolve(realisticHorseAsset);
+          },
+          undefined,
+          (err) => {
+            if (isFallback) {
+              reject(err);
+              return;
+            }
+            tryLoadHorse(HORSE_GLB_FALLBACK_URL, true).then(resolve).catch(reject);
+          }
+        );
+      });
+
+      realisticHorseLoadPromise = new Promise((resolve, reject) => {
+        tryLoadHorse(HORSE_GLB_URL).then(resolve).catch(reject);
+      });
+
+      return realisticHorseLoadPromise;
+    }
+
+    function rebuildHorses() {
+      for (const horse of horses) {
+        if (horse.kind === "procedural") {
+          disposeObject3D(horse.root);
+        } else if (horse.mixer) {
+          horse.mixer.stopAllAction();
+        }
+      }
+      horseGroup.clear();
+      horses = [];
+      const horseCount = getHorseCountForModel(state.horseModel);
+      for (let i = 0; i < horseCount; i += 1) {
+        const h = createHorse(i, state.horseModel);
+        horses.push(h);
+        horseGroup.add(h.root);
+      }
+      rebuildHeroHorse();
+    }
+
+    function clearHeroHorse() {
+      if (!heroHorse) {
+        heroHorseGroup.clear();
+        return;
+      }
+      if (heroHorse.kind === "procedural") {
+        disposeObject3D(heroHorse.root);
+      } else if (heroHorse.mixer) {
+        heroHorse.mixer.stopAllAction();
+      }
+      heroHorseGroup.clear();
+      heroHorse = null;
+    }
+
+    function rebuildHeroHorse() {
+      clearHeroHorse();
+      if (state.horseModel !== 0) {
+        return;
+      }
+
+      if (realisticHorseAsset) {
+        const root = new THREE.Group();
+        const horseVisual = SkeletonUtils.clone(realisticHorseAsset.template);
+        horseVisual.scale.setScalar(realisticHorseAsset.scale * 1.9);
+        horseVisual.position.y = realisticHorseAsset.yOffset * 1.9;
+        horseVisual.rotation.y = Math.PI * 0.5;
+        root.add(horseVisual);
+
+        let mixer = null;
+        if (realisticHorseAsset.clip) {
+          mixer = new THREE.AnimationMixer(horseVisual);
+          const action = mixer.clipAction(realisticHorseAsset.clip);
+          action.play();
+          action.setEffectiveTimeScale(1.42);
+        }
+
+        root.position.set(-24, 0.02, -4.9);
+        root.rotation.y = 0.02;
+        heroHorse = {
+          root,
+          kind: "glb",
+          mixer,
+          speed: 12.8,
+          phase: Math.random() * Math.PI * 2
+        };
+        heroHorseGroup.add(root);
+        return;
+      }
+
+      const fallback = createHorse(999, 0);
+      fallback.root.scale.multiplyScalar(1.85);
+      fallback.root.position.set(-24, 0.02, -4.9);
+      fallback.speed = 12;
+      fallback.phase = Math.random() * Math.PI * 2;
+      heroHorse = fallback;
+      heroHorseGroup.add(fallback.root);
+    }
+
+    function disposeObject3D(root) {
+      root.traverse((node) => {
+        if (node.geometry) {
+          node.geometry.dispose();
+        }
+        if (node.material) {
+          if (Array.isArray(node.material)) {
+            node.material.forEach((m) => m.dispose());
+          } else {
+            node.material.dispose();
+          }
+        }
+      });
+    }
+
+    function createHorse(index, modelType) {
+      const root = new THREE.Group();
+      root.castShadow = true;
+      root.receiveShadow = true;
+
+      const useGlbHorse = modelType === 0 && Boolean(realisticHorseAsset);
+      const laneCount = useGlbHorse ? 6 : 8;
+      const lane = index % laneCount;
+      const depthBand = Math.floor(index / laneCount);
+      const x = useGlbHorse ? (-30 + Math.random() * 52) : (-26 + Math.random() * 52);
+      const z = useGlbHorse
+        ? (-8.2 - lane * 2.6 + (Math.random() - 0.5) * 0.9)
+        : (-10 - lane * 5.2 + (Math.random() - 0.5) * 1.4);
+      const scale = useGlbHorse ? (1.08 + depthBand * 0.06) : (0.65 + depthBand * 0.03);
+
+      root.position.set(x, 0, z);
+      root.scale.setScalar(scale);
+      if (useGlbHorse) {
+        const horseVisual = SkeletonUtils.clone(realisticHorseAsset.template);
+        horseVisual.traverse((n) => {
+          n.userData.sharedHorseAsset = true;
+        });
+        horseVisual.scale.setScalar(realisticHorseAsset.scale);
+        horseVisual.position.y = realisticHorseAsset.yOffset;
+        horseVisual.rotation.y = Math.PI * 0.5;
+        root.add(horseVisual);
+
+        let mixer = null;
+        let animationRate = 1.25 + Math.random() * 0.3;
+        if (realisticHorseAsset.clip) {
+          mixer = new THREE.AnimationMixer(horseVisual);
+          const action = mixer.clipAction(realisticHorseAsset.clip);
+          action.play();
+          action.setEffectiveTimeScale(animationRate);
+        }
+
+        const stride = 1.2 + Math.random() * 0.3;
+        const speed = 8.2 + Math.random() * 2.4 + depthBand * 0.08;
+        const phase = Math.random() * Math.PI * 2;
+
+        let flag = null;
+        if (index % 5 === 0) {
+          const poleMat = new THREE.MeshStandardMaterial({
+            color: 0xc5a365,
+            roughness: 0.42,
+            metalness: 0.58
+          });
+          const polePivot = new THREE.Group();
+          polePivot.position.set(-0.2, 2.15, 0.32);
+          root.add(polePivot);
+
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.3, 8), poleMat);
+          pole.position.y = 0.66;
+          polePivot.add(pole);
+
+          const flagGeo = new THREE.PlaneGeometry(1.08, 0.58, 10, 4);
+          flagGeo.translate(0.54, 0, 0);
+          const basePositions = Float32Array.from(flagGeo.attributes.position.array);
+          const flagMat = new THREE.MeshStandardMaterial({
+            color: 0xc70f20,
+            emissive: 0x5a0912,
+            emissiveIntensity: 0.5,
+            roughness: 0.56,
+            metalness: 0.09,
+            side: THREE.DoubleSide
+          });
+          const cloth = new THREE.Mesh(flagGeo, flagMat);
+          cloth.position.set(0.01, 1.08, 0);
+          polePivot.add(cloth);
+
+          flag = { polePivot, cloth, basePositions };
+        }
+
+        return {
+          root,
+          kind: "glb",
+          mixer,
+          animationRate,
+          legs: [],
+          tailPivot: null,
+          baseZ: z,
+          speed,
+          stride,
+          phase,
+          lane,
+          depthBand,
+          flag
+        };
+      }
+
+      const isRealistic = modelType === 0;
+      const chestnutPalette = [0x7a3b1f, 0x8a4624, 0x96502a, 0x6d341a];
+      const manePalette = [0x16100e, 0x1d1512, 0x231915];
+      const bodyColor = isRealistic
+        ? chestnutPalette[Math.floor(Math.random() * chestnutPalette.length)]
+        : palette.horseBody[Math.floor(Math.random() * palette.horseBody.length)];
+      const maneColor = isRealistic
+        ? manePalette[Math.floor(Math.random() * manePalette.length)]
+        : palette.mane[Math.floor(Math.random() * palette.mane.length)];
+
+      let shape;
+      if (modelType === 0) {
+        shape = {
+          body: [2.58, 0.92, 0.72],
+          neck: [0.34, 0.98, 0.34],
+          head: [0.72, 0.34, 0.3],
+          muzzle: [0.34, 0.18, 0.24],
+          mane: [0.98, 0.16, 0.16],
+          tail: [0.9, 0.12, 0.1],
+          upperLeg: [0.09, 0.86, 0.1],
+          lowerLeg: [0.075, 0.84, 0.09],
+          hoof: [0.15, 0.1, 0.14],
+          speedBoost: 1.16,
+          strideBoost: 1.16
+        };
+      } else if (modelType === 1) {
+        shape = {
+          body: [2.2, 0.86, 0.62],
+          neck: [0.42, 1.02, 0.4],
+          head: [0.84, 0.38, 0.34],
+          muzzle: [0.36, 0.18, 0.28],
+          mane: [0.98, 0.12, 0.2],
+          tail: [0.74, 0.12, 0.14],
+          upperLeg: [0.17, 0.92, 0.16],
+          lowerLeg: [0.13, 0.86, 0.14],
+          hoof: [0.16, 0.12, 0.18],
+          speedBoost: 1.18,
+          strideBoost: 1.22
+        };
+      } else if (modelType === 2) {
+        shape = {
+          body: [2.46, 1.08, 0.92],
+          neck: [0.6, 1.02, 0.6],
+          head: [0.8, 0.52, 0.5],
+          muzzle: [0.34, 0.24, 0.4],
+          mane: [0.72, 0.24, 0.34],
+          tail: [0.48, 0.18, 0.24],
+          upperLeg: [0.26, 0.74, 0.24],
+          lowerLeg: [0.2, 0.74, 0.2],
+          hoof: [0.22, 0.16, 0.24],
+          speedBoost: 0.92,
+          strideBoost: 0.92
+        };
+      }
+
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: bodyColor,
+        roughness: isRealistic ? 0.46 : 0.72,
+        metalness: isRealistic ? 0.08 : 0.05
+      });
+
+      const maneMat = new THREE.MeshStandardMaterial({
+        color: maneColor,
+        roughness: isRealistic ? 0.78 : 0.84,
+        metalness: 0.03
+      });
+
+      const body = isRealistic
+        ? new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 1.55, 4, 8), bodyMat)
+        : new THREE.Mesh(new THREE.BoxGeometry(...shape.body), bodyMat);
+      body.position.y = 1.72;
+      if (isRealistic) {
+        body.rotation.z = Math.PI * 0.5;
+      }
+      body.castShadow = true;
+      root.add(body);
+
+      const neck = isRealistic
+        ? new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.72, 4, 8), bodyMat)
+        : new THREE.Mesh(new THREE.BoxGeometry(...shape.neck), bodyMat);
+      neck.position.set(0.94, 2.14, 0);
+      neck.rotation.z = -0.38;
+      neck.castShadow = true;
+      root.add(neck);
+
+      const head = isRealistic
+        ? new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.42, 4, 8), bodyMat)
+        : new THREE.Mesh(new THREE.BoxGeometry(...shape.head), bodyMat);
+      head.position.set(1.42, 2.36, 0);
+      head.rotation.z = isRealistic ? -0.2 : -0.07;
+      head.castShadow = true;
+      root.add(head);
+
+      const muzzle = isRealistic
+        ? new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.22, 4, 6), bodyMat)
+        : new THREE.Mesh(new THREE.BoxGeometry(...shape.muzzle), bodyMat);
+      muzzle.position.set(1.84, 2.2, 0);
+      muzzle.rotation.z = isRealistic ? -0.1 : 0;
+      muzzle.castShadow = true;
+      root.add(muzzle);
+
+      const earL = new THREE.Mesh(new THREE.ConeGeometry(isRealistic ? 0.06 : 0.08, isRealistic ? 0.24 : 0.2, 5), maneMat);
+      earL.position.set(1.28, 2.66, 0.12);
+      root.add(earL);
+      const earR = earL.clone();
+      earR.position.z = -0.12;
+      root.add(earR);
+
+      if (isRealistic) {
+        for (let i = 0; i < 5; i += 1) {
+          const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 5), maneMat);
+          tuft.position.set(0.96 - i * 0.2, 2.46 - i * 0.03, 0.02);
+          tuft.rotation.z = -Math.PI * 0.52;
+          tuft.rotation.x = (i - 2) * 0.08;
+          root.add(tuft);
+        }
+      } else {
+        const mane = new THREE.Mesh(new THREE.BoxGeometry(...shape.mane), maneMat);
+        mane.position.set(0.62, 2.31, 0);
+        mane.rotation.z = -0.2;
+        root.add(mane);
+      }
+
+      const tailPivot = new THREE.Group();
+      tailPivot.position.set(-1.2, 2.02, 0);
+      root.add(tailPivot);
+
+      const tail = isRealistic
+        ? new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.96, 8), maneMat)
+        : new THREE.Mesh(new THREE.BoxGeometry(...shape.tail), maneMat);
+      tail.position.set(-0.28, -0.02, 0);
+      tail.rotation.z = isRealistic ? Math.PI * 0.45 : 0.52;
+      if (isRealistic) {
+        tail.rotation.y = Math.PI;
+      }
+      tailPivot.add(tail);
+
+      if (modelType === 2) {
+        const armorMat = new THREE.MeshStandardMaterial({
+          color: 0xd7a74f,
+          roughness: 0.35,
+          metalness: 0.78
+        });
+        const chestArmor = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.72, 0.66), armorMat);
+        chestArmor.position.set(1.02, 1.74, 0);
+        root.add(chestArmor);
+
+        const sideArmorL = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.42, 0.08), armorMat);
+        sideArmorL.position.set(-0.08, 1.72, 0.49);
+        root.add(sideArmorL);
+        const sideArmorR = sideArmorL.clone();
+        sideArmorR.position.z = -0.49;
+        root.add(sideArmorR);
+      }
+
+      const legs = [];
+      const legOffsets = isRealistic
+        ? [
+            [0.84, 0.26],
+            [0.84, -0.26],
+            [-0.78, 0.25],
+            [-0.78, -0.25]
+          ]
+        : [
+            [0.78, 0.32],
+            [0.78, -0.32],
+            [-0.72, 0.32],
+            [-0.72, -0.32]
+          ];
+
+      for (let i = 0; i < legOffsets.length; i += 1) {
+        const pivot = new THREE.Group();
+        pivot.position.set(legOffsets[i][0], 1.25, legOffsets[i][1]);
+        root.add(pivot);
+
+        const upper = isRealistic
+          ? new THREE.Mesh(new THREE.CylinderGeometry(shape.upperLeg[0], shape.upperLeg[0] * 0.92, shape.upperLeg[1], 6), bodyMat)
+          : new THREE.Mesh(new THREE.BoxGeometry(...shape.upperLeg), bodyMat);
+        upper.position.y = isRealistic ? -0.45 : -0.38;
+        upper.castShadow = true;
+        pivot.add(upper);
+
+        const lower = isRealistic
+          ? new THREE.Mesh(new THREE.CylinderGeometry(shape.lowerLeg[0], shape.lowerLeg[0] * 0.86, shape.lowerLeg[1], 6), bodyMat)
+          : new THREE.Mesh(new THREE.BoxGeometry(...shape.lowerLeg), bodyMat);
+        lower.position.y = isRealistic ? -1.14 : -1.02;
+        lower.castShadow = true;
+        pivot.add(lower);
+
+        const hoof = new THREE.Mesh(new THREE.BoxGeometry(...shape.hoof), maneMat);
+        hoof.position.y = isRealistic ? -1.64 : -1.48;
+        hoof.castShadow = true;
+        pivot.add(hoof);
+
+        legs.push({ pivot, lower });
+      }
+
+      const stride = (0.85 + Math.random() * 0.35) * shape.strideBoost;
+      const speed = (6.8 + Math.random() * 2.5 + depthBand * 0.09) * shape.speedBoost;
+      const phase = Math.random() * Math.PI * 2;
+
+      let flag = null;
+      if (index % 4 === 0) {
+        const poleMat = new THREE.MeshStandardMaterial({
+          color: 0xc5a365,
+          roughness: 0.42,
+          metalness: 0.58
+        });
+        const polePivot = new THREE.Group();
+        polePivot.position.set(-0.04, 2.26, 0.44);
+        root.add(polePivot);
+
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.28, 8), poleMat);
+        pole.position.y = 0.64;
+        polePivot.add(pole);
+
+        const flagGeo = new THREE.PlaneGeometry(1.02, 0.54, 9, 3);
+        flagGeo.translate(0.51, 0, 0);
+        const basePositions = Float32Array.from(flagGeo.attributes.position.array);
+        const flagMat = new THREE.MeshStandardMaterial({
+          color: 0xc70f20,
+          emissive: 0x5a0912,
+          emissiveIntensity: 0.5,
+          roughness: 0.56,
+          metalness: 0.09,
+          side: THREE.DoubleSide
+        });
+        const cloth = new THREE.Mesh(flagGeo, flagMat);
+        cloth.position.set(0.01, 1.07, 0);
+        polePivot.add(cloth);
+
+        flag = {
+          polePivot,
+          cloth,
+          basePositions
+        };
+      }
+
+      return {
+        root,
+        kind: "procedural",
+        mixer: null,
+        animationRate: 0,
+        legs,
+        tailPivot,
+        baseZ: z,
+        speed,
+        stride,
+        phase,
+        lane,
+        depthBand,
+        flag
+      };
+    }
+
+    function updateHorse(horse, dt, t) {
+      const speed = horse.speed * state.speedMultiplier;
+      horse.root.position.x += speed * dt;
+
+      if (horse.root.position.x > 34) {
+        if (horse.kind === "glb") {
+          horse.root.position.x = -34 - Math.random() * 16 - horse.depthBand * 0.3;
+          horse.root.position.z = horse.baseZ + (Math.random() - 0.5) * 1.2;
+        } else {
+          horse.root.position.x = -40 - Math.random() * 16 - horse.depthBand * 0.5;
+          horse.root.position.z = horse.baseZ + (Math.random() - 0.5) * 2.4;
+        }
+      }
+
+      const gait = t * speed * horse.stride + horse.phase;
+      const lift = Math.abs(Math.sin(gait * 0.5)) * 0.09;
+      horse.root.position.y = lift;
+      horse.root.rotation.y = Math.sin(gait * 0.06) * 0.02;
+
+      if (horse.kind === "glb") {
+        if (horse.mixer) {
+          horse.mixer.update(dt * (0.8 + state.speedMultiplier * 0.85));
+        }
+      } else {
+        horse.legs[0].pivot.rotation.x = Math.sin(gait) * 0.68;
+        horse.legs[1].pivot.rotation.x = Math.sin(gait + Math.PI) * 0.68;
+        horse.legs[2].pivot.rotation.x = Math.sin(gait + Math.PI) * 0.62;
+        horse.legs[3].pivot.rotation.x = Math.sin(gait) * 0.62;
+
+        horse.legs.forEach((leg, idx) => {
+          const bendSeed = idx % 2 ? Math.PI * 0.5 : 0;
+          leg.lower.rotation.x = Math.max(-0.5, Math.sin(gait + bendSeed) * -0.45);
+        });
+
+        if (horse.tailPivot) {
+          horse.tailPivot.rotation.z = 0.3 + Math.sin(gait * 0.7) * 0.18;
+        }
+      }
+
+      if (horse.flag) {
+        horse.flag.polePivot.rotation.z = -0.04 + Math.sin(gait * 0.42) * 0.04;
+        const pos = horse.flag.cloth.geometry.attributes.position.array;
+        const base = horse.flag.basePositions;
+        for (let i = 0; i < pos.length; i += 3) {
+          const span = Math.max(0, Math.min(1, base[i] / 1.02));
+          const wave = Math.sin(gait * 1.3 + span * 7.2) * 0.11;
+          const flutter = Math.cos(gait * 0.9 + span * 10 + horse.phase) * 0.04;
+          pos[i + 2] = base[i + 2] + (wave + flutter) * span;
+          pos[i + 1] = base[i + 1] + Math.sin(gait + span * 5.4) * 0.035 * span;
+        }
+        horse.flag.cloth.geometry.attributes.position.needsUpdate = true;
+      }
+    }
+
+    function updateHeroHorse(dt, t) {
+      if (!heroHorse) {
+        return;
+      }
+
+      heroHorse.root.position.x += heroHorse.speed * dt * Math.max(0.7, state.speedMultiplier);
+      if (heroHorse.root.position.x > 24) {
+        heroHorse.root.position.x = -28;
+      }
+      heroHorse.root.position.y = 0.03 + Math.abs(Math.sin(t * 5 + heroHorse.phase)) * 0.08;
+      heroHorse.root.rotation.y = Math.sin(t * 0.7) * 0.03;
+
+      if (heroHorse.kind === "glb" && heroHorse.mixer) {
+        heroHorse.mixer.update(dt * (0.9 + state.speedMultiplier * 1.1));
+      }
+    }
+
+    function createTerrainTexture() {
+      const c = document.createElement("canvas");
+      c.width = 1024;
+      c.height = 1024;
+      const ctx = c.getContext("2d");
+
+      const g = ctx.createLinearGradient(0, 0, 0, 1024);
+      g.addColorStop(0, "#9be950");
+      g.addColorStop(0.55, "#74c736");
+      g.addColorStop(1, "#4f9f26");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      for (let i = 0; i < 14000; i += 1) {
+        const x = Math.random() * 1024;
+        const y = Math.random() * 1024;
+        const alpha = 0.1 + Math.random() * 0.18;
+        const shade = 90 + Math.floor(Math.random() * 70);
+        ctx.fillStyle = `rgba(${Math.floor(shade * 0.45)},${shade},${Math.floor(shade * 0.35)},${alpha})`;
+        const h = 3 + Math.random() * 8;
+        const w = 0.8 + Math.random() * 1.8;
+        ctx.fillRect(x, y, w, h);
+      }
+
+      for (let i = 0; i < 90; i += 1) {
+        const y = (i / 90) * 1024;
+        ctx.strokeStyle = "rgba(45,110,28,0.13)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, y + Math.sin(i * 0.45) * 4);
+        ctx.lineTo(1024, y + Math.sin(i * 0.45 + 0.8) * 4);
+        ctx.stroke();
+      }
+
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createFarHillTexture() {
+      const c = document.createElement("canvas");
+      c.width = 2048;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+
+      const g = ctx.createLinearGradient(0, 0, 0, 512);
+      g.addColorStop(0, "rgba(104,32,30,0.1)");
+      g.addColorStop(1, "rgba(51,8,11,0.86)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.fillStyle = "rgba(28,6,7,0.84)";
+      for (let i = 0; i < 9; i += 1) {
+        const x = (i / 8) * c.width;
+        const w = 250 + Math.random() * 240;
+        const h = 170 + Math.random() * 120;
+        ctx.beginPath();
+        ctx.moveTo(x - w, 430);
+        ctx.quadraticCurveTo(x, 430 - h, x + w, 430);
+        ctx.lineTo(x + w, 512);
+        ctx.lineTo(x - w, 512);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createSkyTexture() {
+      const c = document.createElement("canvas");
+      c.width = 2048;
+      c.height = 1024;
+      const ctx = c.getContext("2d");
+
+      const g = ctx.createLinearGradient(0, 0, 0, c.height);
+      g.addColorStop(0, "#200207");
+      g.addColorStop(0.38, "#5f0f18");
+      g.addColorStop(0.74, "#8a181f");
+      g.addColorStop(1, "#b13025");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      for (let i = 0; i < 3000; i += 1) {
+        const x = Math.random() * c.width;
+        const y = Math.random() * c.height * 0.8;
+        const alpha = 0.03 + Math.random() * 0.09;
+        ctx.fillStyle = `rgba(255,205,140,${alpha})`;
+        ctx.fillRect(x, y, 1 + Math.random() * 2, 1 + Math.random() * 2);
+      }
+
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createBanner() {
+      const texture = createBannerTexture();
+      const mat = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(22, 4.8), mat);
+      return mesh;
+    }
+
+    function createBannerTexture() {
+      const c = document.createElement("canvas");
+      c.width = 2048;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+
+      const bg = ctx.createLinearGradient(0, 0, 0, 512);
+      bg.addColorStop(0, "#ce2f2f");
+      bg.addColorStop(1, "#881118");
+      ctx.fillStyle = bg;
+      roundRect(ctx, 60, 54, 1928, 404, 52, true, false);
+
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = "#f8cc6a";
+      roundRect(ctx, 84, 78, 1880, 356, 38, false, true);
+
+      ctx.fillStyle = "#ffd878";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "400 166px 'Ma Shan Zheng', cursive";
+      ctx.fillText("万马奔腾  鸿运当头", 1024, 244);
+
+      ctx.font = "700 44px 'Noto Serif SC', serif";
+      ctx.fillText("Ride into the New Year", 1024, 356);
+
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createLantern() {
+      const group = new THREE.Group();
+
+      const string = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.01, 0.01, 2.2, 8),
+        new THREE.MeshStandardMaterial({ color: 0xe5b35f, roughness: 0.85 })
+      );
+      string.position.y = 1.3;
+      group.add(string);
+
+      const body = new THREE.Mesh(
+        new THREE.SphereGeometry(0.56, 20, 20),
+        new THREE.MeshStandardMaterial({
+          color: 0xba1d25,
+          emissive: 0x4d0d12,
+          emissiveIntensity: 0.46,
+          roughness: 0.35,
+          metalness: 0.14
+        })
+      );
+      body.scale.y = 1.2;
+      body.position.y = 0;
+      group.add(body);
+
+      const ringTop = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.04, 14, 36), new THREE.MeshStandardMaterial({
+        color: 0xf5c158,
+        roughness: 0.4,
+        metalness: 0.72
+      }));
+      ringTop.rotation.x = Math.PI * 0.5;
+      ringTop.position.y = 0.48;
+      group.add(ringTop);
+
+      const ringBottom = ringTop.clone();
+      ringBottom.position.y = -0.56;
+      group.add(ringBottom);
+
+      const tassel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.05, 0.02, 0.56, 10),
+        new THREE.MeshStandardMaterial({ color: 0xf9d379, roughness: 0.42, metalness: 0.65 })
+      );
+      tassel.position.y = -1.02;
+      group.add(tassel);
+
+      return {
+        group,
+        phase: Math.random() * Math.PI * 2,
+        baseY: group.position.y
+      };
+    }
+
+    function createDustSystem(count) {
+      const positions = new Float32Array(count * 3);
+      const velocity = new Float32Array(count);
+
+      for (let i = 0; i < count; i += 1) {
+        const idx = i * 3;
+        positions[idx] = (Math.random() - 0.5) * 56;
+        positions[idx + 1] = 0.08 + Math.random() * 1.8;
+        positions[idx + 2] = -90 + Math.random() * 110;
+        velocity[i] = 4 + Math.random() * 8;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      const mat = new THREE.PointsMaterial({
+        color: 0xffd593,
+        size: 0.24,
+        transparent: true,
+        opacity: 0.38,
+        depthWrite: false
+      });
+
+      return {
+        points: new THREE.Points(geo, mat),
+        positions,
+        velocity
+      };
+    }
+
+    function updateDust(dt) {
+      const p = dust.positions;
+      for (let i = 0; i < dust.velocity.length; i += 1) {
+        const idx = i * 3;
+        p[idx + 2] += dust.velocity[i] * dt * state.speedMultiplier * 0.7;
+        p[idx + 1] += Math.sin(state.elapsed * 1.8 + i * 0.1) * 0.0026;
+        if (p[idx + 2] > 16) {
+          p[idx + 2] = -100 - Math.random() * 20;
+          p[idx] = (Math.random() - 0.5) * 56;
+          p[idx + 1] = 0.06 + Math.random() * 1.6;
+        }
+      }
+      dust.points.geometry.attributes.position.needsUpdate = true;
+    }
+
+    function initPandaEffect() {
+      const playground = createPandaPlayground();
+      pandaGroup.add(playground);
+
+      const pandaCount = 8;
+      for (let i = 0; i < pandaCount; i += 1) {
+        const panda = createPanda(i, pandaCount);
+        pandas.push(panda);
+        pandaGroup.add(panda.root);
+      }
+
+      pandaSparkles = createPandaSparkles(280);
+      pandaGroup.add(pandaSparkles.points);
+      setPandaEffect(false, false);
+    }
+
+    function createPandaPlayground() {
+      const group = new THREE.Group();
+
+      const base = new THREE.Mesh(
+        new THREE.BoxGeometry(74, 0.26, 10.2),
+        new THREE.MeshStandardMaterial({ color: 0x7f4b21, roughness: 0.9, metalness: 0.02 })
+      );
+      base.position.set(0, 0.13, -4.1);
+      base.receiveShadow = true;
+      group.add(base);
+
+      const turf = new THREE.Mesh(
+        new THREE.BoxGeometry(74, 0.09, 10.2),
+        new THREE.MeshStandardMaterial({
+          color: 0x5cb53a,
+          emissive: 0x1f4f14,
+          emissiveIntensity: 0.2,
+          roughness: 0.78,
+          metalness: 0.03
+        })
+      );
+      turf.position.set(0, 0.31, -4.1);
+      turf.receiveShadow = true;
+      group.add(turf);
+
+      const tuftMat = new THREE.MeshStandardMaterial({
+        color: 0x4e9e33,
+        roughness: 0.82,
+        metalness: 0.01
+      });
+      for (let i = 0; i < 96; i += 1) {
+        const tuft = new THREE.Mesh(
+          new THREE.ConeGeometry(0.06 + Math.random() * 0.08, 0.32 + Math.random() * 0.36, 6),
+          tuftMat
+        );
+        tuft.position.set(
+          -36 + Math.random() * 72,
+          0.42 + Math.random() * 0.16,
+          -9.1 + Math.random() * 9.2
+        );
+        tuft.rotation.y = Math.random() * Math.PI * 2;
+        tuft.castShadow = true;
+        group.add(tuft);
+      }
+
+      for (let i = 0; i < 7; i += 1) {
+        const bambooGroup = new THREE.Group();
+        const x = -30 + i * 10;
+        const z = -10.8 - (i % 2) * 0.7;
+        bambooGroup.position.set(x, 0.32, z);
+
+        const stalkMat = new THREE.MeshStandardMaterial({
+          color: 0x63aa46,
+          roughness: 0.7,
+          metalness: 0.06
+        });
+        for (let k = 0; k < 3; k += 1) {
+          const stalk = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.06, 0.08, 2.1 + Math.random() * 0.7, 8),
+            stalkMat
+          );
+          stalk.position.set((k - 1) * 0.28, 1.1 + Math.random() * 0.35, (Math.random() - 0.5) * 0.3);
+          stalk.castShadow = true;
+          bambooGroup.add(stalk);
+        }
+
+        const leafMat = new THREE.MeshStandardMaterial({
+          color: 0x7ec84e,
+          roughness: 0.74,
+          metalness: 0.03,
+          side: THREE.DoubleSide
+        });
+        for (let k = 0; k < 12; k += 1) {
+          const leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.12), leafMat);
+          leaf.position.set(
+            (Math.random() - 0.5) * 1.2,
+            1.2 + Math.random() * 1.25,
+            (Math.random() - 0.5) * 0.8
+          );
+          leaf.rotation.set(Math.random() * 0.8, Math.random() * Math.PI * 2, Math.random() * 0.8);
+          bambooGroup.add(leaf);
+        }
+
+        group.add(bambooGroup);
+      }
+
+      return group;
+    }
+
+    function createPanda(index, totalCount) {
+      const root = new THREE.Group();
+
+      const laneCount = 4;
+      const lane = index % laneCount;
+      const depthBand = Math.floor(index / laneCount);
+      const baseZ = -1.6 - lane * 1.95 + (Math.random() - 0.5) * 0.3;
+      const scale = 0.76 + depthBand * 0.1 + Math.random() * 0.04;
+      root.scale.setScalar(scale);
+      root.position.set(-36 + (index / Math.max(1, totalCount - 1)) * 50, 0, baseZ);
+
+      const furWhite = new THREE.MeshStandardMaterial({
+        color: 0xf5f5f0,
+        roughness: 0.66,
+        metalness: 0.03
+      });
+      const furBlack = new THREE.MeshStandardMaterial({
+        color: 0x111111,
+        roughness: 0.8,
+        metalness: 0.02
+      });
+      const redMat = new THREE.MeshStandardMaterial({
+        color: 0xcd1922,
+        emissive: 0x5c0a12,
+        emissiveIntensity: 0.26,
+        roughness: 0.5,
+        metalness: 0.14
+      });
+      const bambooMat = new THREE.MeshStandardMaterial({
+        color: 0x66ad47,
+        roughness: 0.7,
+        metalness: 0.05
+      });
+
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.84, 24, 20), furWhite);
+      body.scale.set(1.15, 0.98, 1.08);
+      body.position.set(-0.06, 1.04, 0);
+      body.castShadow = true;
+      root.add(body);
+
+      const hip = new THREE.Mesh(new THREE.SphereGeometry(0.56, 20, 16), furBlack);
+      hip.scale.set(1.12, 0.92, 1.02);
+      hip.position.set(-0.44, 0.72, 0);
+      hip.castShadow = true;
+      root.add(hip);
+
+      const belly = new THREE.Mesh(new THREE.SphereGeometry(0.4, 18, 14), furWhite);
+      belly.scale.set(1.08, 0.9, 0.95);
+      belly.position.set(0.14, 0.9, 0);
+      belly.castShadow = true;
+      root.add(belly);
+
+      const neckScarf = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.09, 14, 40), redMat);
+      neckScarf.rotation.x = Math.PI * 0.5;
+      neckScarf.position.set(0.39, 1.54, 0);
+      neckScarf.castShadow = true;
+      root.add(neckScarf);
+
+      const scarfKnot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 12), redMat);
+      scarfKnot.position.set(0.69, 1.52, 0.02);
+      scarfKnot.castShadow = true;
+      root.add(scarfKnot);
+
+      const head = new THREE.Group();
+      head.position.set(0.53, 1.85, 0);
+      root.add(head);
+
+      const headBase = new THREE.Mesh(new THREE.SphereGeometry(0.56, 24, 22), furWhite);
+      headBase.castShadow = true;
+      head.add(headBase);
+
+      const earL = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 12), furBlack);
+      earL.position.set(-0.22, 0.44, 0.18);
+      earL.castShadow = true;
+      head.add(earL);
+      const earR = earL.clone();
+      earR.position.z = -0.18;
+      head.add(earR);
+
+      const eyePatchL = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), furBlack);
+      eyePatchL.scale.set(1.32, 0.88, 0.72);
+      eyePatchL.position.set(0.08, 0.08, 0.23);
+      head.add(eyePatchL);
+      const eyePatchR = eyePatchL.clone();
+      eyePatchR.position.z = -0.23;
+      head.add(eyePatchR);
+
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      eyeL.position.set(0.2, 0.09, 0.2);
+      head.add(eyeL);
+      const eyeR = eyeL.clone();
+      eyeR.position.z = -0.2;
+      head.add(eyeR);
+
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.046, 10, 8), furBlack);
+      nose.scale.set(1, 0.8, 1.16);
+      nose.position.set(0.34, -0.02, 0);
+      head.add(nose);
+
+      const armLPivot = new THREE.Group();
+      armLPivot.position.set(0.12, 1.28, 0.44);
+      root.add(armLPivot);
+      const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.44, 5, 10), furBlack);
+      armL.rotation.z = Math.PI * 0.28;
+      armL.position.set(0.2, -0.16, 0.01);
+      armL.castShadow = true;
+      armLPivot.add(armL);
+
+      const armRPivot = new THREE.Group();
+      armRPivot.position.set(0.12, 1.28, -0.44);
+      root.add(armRPivot);
+      const armR = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.44, 5, 10), furBlack);
+      armR.rotation.z = Math.PI * 0.3;
+      armR.position.set(0.2, -0.16, -0.01);
+      armR.castShadow = true;
+      armRPivot.add(armR);
+
+      const bambooStick = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.58, 8), bambooMat);
+      bambooStick.position.set(0.22, -0.08, 0.1);
+      bambooStick.rotation.z = -0.48;
+      armRPivot.add(bambooStick);
+
+      const legLPivot = new THREE.Group();
+      legLPivot.position.set(-0.02, 0.62, 0.22);
+      root.add(legLPivot);
+      const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.4, 5, 10), furBlack);
+      legL.position.y = -0.22;
+      legL.castShadow = true;
+      legLPivot.add(legL);
+
+      const legRPivot = new THREE.Group();
+      legRPivot.position.set(-0.02, 0.62, -0.22);
+      root.add(legRPivot);
+      const legR = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.4, 5, 10), furBlack);
+      legR.position.y = -0.22;
+      legR.castShadow = true;
+      legRPivot.add(legR);
+
+      const ballPivot = new THREE.Group();
+      ballPivot.position.set(0.18, 1.38, 0.42);
+      root.add(ballPivot);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 14), redMat);
+      ball.castShadow = true;
+      ballPivot.add(ball);
+
+      const shadowMat = new THREE.MeshBasicMaterial({
+        color: 0x000000,
+        transparent: true,
+        opacity: 0.24,
+        depthWrite: false
+      });
+      const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.92, 30), shadowMat);
+      shadow.rotation.x = -Math.PI * 0.5;
+      shadow.position.y = 0.03;
+      root.add(shadow);
+
+      return {
+        root,
+        head,
+        armLPivot,
+        armRPivot,
+        legLPivot,
+        legRPivot,
+        ballPivot,
+        ball,
+        shadow,
+        baseZ,
+        speed: 2 + Math.random() * 1.2,
+        phase: Math.random() * Math.PI * 2,
+        bounce: 0.05 + Math.random() * 0.05
+      };
+    }
+
+    function createPandaSparkles(count) {
+      const positions = new Float32Array(count * 3);
+      const velocity = new Float32Array(count * 3);
+
+      for (let i = 0; i < count; i += 1) {
+        const idx = i * 3;
+        positions[idx] = -36 + Math.random() * 72;
+        positions[idx + 1] = 0.42 + Math.random() * 2.9;
+        positions[idx + 2] = -9.2 + Math.random() * 9.4;
+        velocity[idx] = 0.9 + Math.random() * 1.4;
+        velocity[idx + 1] = -0.05 + Math.random() * 0.16;
+        velocity[idx + 2] = (Math.random() - 0.5) * 0.3;
+      }
+
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      const material = new THREE.PointsMaterial({
+        color: 0xfff5c6,
+        size: 0.09,
+        transparent: true,
+        opacity: 0.66,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      return {
+        points: new THREE.Points(geometry, material),
+        positions,
+        velocity
+      };
+    }
+
+    function updatePandas(dt, t) {
+      const speedFactor = 0.62 + state.speedMultiplier * 0.26;
+      for (const panda of pandas) {
+        const travelSpeed = panda.speed * speedFactor;
+        panda.root.position.x += travelSpeed * dt;
+        if (panda.root.position.x > 38) {
+          panda.root.position.x = -42 - Math.random() * 18;
+          panda.root.position.z = panda.baseZ + (Math.random() - 0.5) * 0.2;
+        }
+
+        const gait = t * (2.8 + panda.speed * 0.74) + panda.phase;
+        const hop = Math.abs(Math.sin(gait * 0.9)) * panda.bounce;
+        panda.root.position.y = hop;
+        panda.root.position.z = panda.baseZ + Math.sin(gait * 0.38) * 0.12;
+        panda.root.rotation.y = 0.03 + Math.sin(gait * 0.26) * 0.05;
+
+        panda.head.rotation.z = Math.sin(gait * 0.8) * 0.1;
+        panda.armLPivot.rotation.x = Math.sin(gait * 1.8) * 0.7 - 0.22;
+        panda.armRPivot.rotation.x = Math.sin(gait * 1.8 + Math.PI) * 0.7 - 0.1;
+        panda.legLPivot.rotation.x = Math.sin(gait * 1.8 + Math.PI) * 0.64;
+        panda.legRPivot.rotation.x = Math.sin(gait * 1.8) * 0.64;
+        panda.ballPivot.rotation.y += dt * (2.4 + panda.speed * 0.2);
+        panda.ball.position.x = Math.cos(gait * 1.22) * 0.17;
+        panda.ball.position.y = 0.11 + Math.abs(Math.sin(gait * 1.35)) * 0.17;
+        panda.ball.position.z = Math.sin(gait * 1.05) * 0.12;
+        panda.shadow.material.opacity = 0.25 - hop * 1.5;
+      }
+
+      if (!pandaSparkles) return;
+      const p = pandaSparkles.positions;
+      const v = pandaSparkles.velocity;
+      for (let i = 0; i < p.length; i += 3) {
+        p[i] += v[i] * dt * speedFactor;
+        p[i + 1] += v[i + 1] * dt + Math.sin(t * 2.1 + i * 0.08) * 0.0018;
+        p[i + 2] += v[i + 2] * dt;
+        if (p[i] > 40 || p[i + 1] > 3.8 || p[i + 1] < 0.2 || p[i + 2] > 1.2 || p[i + 2] < -10.2) {
+          p[i] = -42 - Math.random() * 8;
+          p[i + 1] = 0.42 + Math.random() * 2.9;
+          p[i + 2] = -9.2 + Math.random() * 9.4;
+          v[i] = 0.9 + Math.random() * 1.4;
+          v[i + 1] = -0.05 + Math.random() * 0.16;
+          v[i + 2] = (Math.random() - 0.5) * 0.3;
+        }
+      }
+      pandaSparkles.points.geometry.attributes.position.needsUpdate = true;
+    }
+
+    function spawnFirework() {
+      const count = 110;
+      const positions = new Float32Array(count * 3);
+      const velocity = new Float32Array(count * 3);
+      for (let i = 0; i < count; i += 1) {
+        const idx = i * 3;
+        const dir = new THREE.Vector3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).normalize();
+        const speed = 4 + Math.random() * 4.6;
+        velocity[idx] = dir.x * speed;
+        velocity[idx + 1] = dir.y * speed;
+        velocity[idx + 2] = dir.z * speed;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      const color = palette.sparks[Math.floor(Math.random() * palette.sparks.length)];
+      const mat = new THREE.PointsMaterial({
+        color,
+        size: 0.15,
+        transparent: true,
+        opacity: 1,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      const points = new THREE.Points(geo, mat);
+      points.position.set((Math.random() - 0.5) * 20, 9 + Math.random() * 8, -18 - Math.random() * 24);
+      scene.add(points);
+      fireworks.push({ points, positions, velocity, life: 1.7 + Math.random() * 0.4, maxLife: 2.1 });
+    }
+
+    function updateFireworks(dt) {
+      for (let i = fireworks.length - 1; i >= 0; i -= 1) {
+        const fw = fireworks[i];
+        fw.life -= dt;
+        const drag = Math.pow(0.96, dt * 60);
+        const p = fw.positions;
+        const v = fw.velocity;
+        for (let j = 0; j < p.length; j += 3) {
+          v[j] *= drag;
+          v[j + 1] = v[j + 1] * drag - dt * 4;
+          v[j + 2] *= drag;
+          p[j] += v[j] * dt;
+          p[j + 1] += v[j + 1] * dt;
+          p[j + 2] += v[j + 2] * dt;
+        }
+        fw.points.geometry.attributes.position.needsUpdate = true;
+        fw.points.material.opacity = Math.max(0, fw.life / fw.maxLife);
+        if (fw.life <= 0) {
+          scene.remove(fw.points);
+          fw.points.geometry.dispose();
+          fw.points.material.dispose();
+          fireworks.splice(i, 1);
+        }
+      }
+    }
+
+    function update(dt) {
+      state.elapsed += dt;
+      state.speedMultiplier = THREE.MathUtils.damp(state.speedMultiplier, state.targetSpeedMultiplier, 2.2, dt);
+
+      if (state.mode === "gallop" && state.targetSpeedMultiplier > 1) {
+        state.targetSpeedMultiplier = THREE.MathUtils.lerp(state.targetSpeedMultiplier, 1, dt * 0.3);
+      }
+
+      if (activeGroundMap) {
+        activeGroundMap.offset.y -= dt * state.speedMultiplier * 1.45;
+        if (ground.material.map) {
+          ground.material.map.offset.y = activeGroundMap.offset.y;
+        }
+      }
+      if (activeGroundNormalMap) {
+        activeGroundNormalMap.offset.y = activeGroundMap.offset.y;
+      }
+
+      const camX = state.pointerX * 4;
+      const camY = 8.3 - state.pointerY * 1.6;
+      camera.position.x = THREE.MathUtils.lerp(camera.position.x, camX, 0.04);
+      camera.position.y = THREE.MathUtils.lerp(camera.position.y, camY, 0.05);
+      camera.lookAt(0, 2.4, -18);
+
+      horses.forEach((horse) => updateHorse(horse, dt, state.elapsed));
+      updateHeroHorse(dt, state.elapsed);
+      personalGroup.position.y = 2.6 + Math.sin(state.elapsed * 1.2) * 0.08;
+      personalGroup.rotation.y = -0.18 + Math.sin(state.elapsed * 0.55) * 0.05;
+      personal3D.greetingPlate.rotation.y = -0.14 + Math.sin(state.elapsed * 0.9) * 0.03;
+      personal3D.halo.rotation.z += dt * 0.2;
+      personal3D.halo.material.opacity = 0.14 + Math.sin(state.elapsed * 1.5) * 0.04;
+      updateLipSync(dt);
+      updateAnimatedPortrait(dt);
+      updateDust(dt);
+      if (state.pandaEnabled) {
+        updatePandas(dt, state.elapsed);
+      }
+
+      lanterns.forEach((item, index) => {
+        item.group.position.y = (11 + (index % 2) * 1.2) + Math.sin(state.elapsed * 1.2 + item.phase) * 0.25;
+        item.group.rotation.z = Math.sin(state.elapsed * 1.1 + item.phase) * 0.09;
+      });
+
+      if (state.burstQueue > 0) {
+        state.burstTimer -= dt;
+        if (state.burstTimer <= 0) {
+          spawnFirework();
+          state.burstQueue -= 1;
+          state.burstTimer = 0.16 + Math.random() * 0.18;
+        }
+      }
+      updateFireworks(dt);
+    }
+
+    function render() {
+      renderer.render(scene, camera);
+    }
+
+    const clock = new THREE.Clock();
+    const fixedDt = 1 / 60;
+    let accumulator = 0;
+
+    function frame() {
+      const dt = Math.min(clock.getDelta(), 0.05);
+      accumulator += dt;
+      while (accumulator >= fixedDt) {
+        update(fixedDt);
+        accumulator -= fixedDt;
+      }
+      render();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    window.advanceTime = (ms) => {
+      const steps = Math.max(1, Math.round(ms / (1000 / 60)));
+      for (let i = 0; i < steps; i += 1) {
+        update(fixedDt);
+      }
+      render();
+    };
+
+    window.render_game_to_text = () => {
+      const sample = horses.slice(0, 12).map((h, idx) => ({
+        i: idx,
+        x: Number(h.root.position.x.toFixed(2)),
+        y: Number(h.root.position.y.toFixed(2)),
+        z: Number(h.root.position.z.toFixed(2)),
+        lane: h.lane
+      }));
+      return JSON.stringify({
+        mode: state.mode,
+        layout_mode: document.body.classList.contains("mobile-layout") ? "mobile" : "desktop",
+        horse_model: horseModelNames[state.horseModel],
+        personal_name: state.personalName,
+        personal_has_photo: state.hasCustomPhoto,
+        personal_has_voice: state.hasVoiceAudio,
+        personal_voice_playing: state.voicePlaying,
+        personal_voice_source: state.voiceSource,
+        personal_tts_mode: state.ttsMode,
+        personal_card_ready: Boolean(lastCardBlob),
+        record_audio_track_count: lastRecordAudioTrackCount,
+        record_audio_source: lastRecordAudioSource,
+        mouth_tune: {
+          x: Number(state.mouthCenterX.toFixed(2)),
+          y: Number(state.mouthCenterY.toFixed(2)),
+          w: Number(state.mouthWidth.toFixed(2)),
+          h: Number(state.mouthHeight.toFixed(2)),
+          guide: state.showMouthGuide,
+          pick_mode: state.mouthPickMode,
+          draw_mode: state.mouthDrawMode
+        },
+        panda_effect: state.pandaEnabled,
+        panda_count: pandas.length,
+        speed_multiplier: Number(state.speedMultiplier.toFixed(2)),
+        horse_count: horses.length,
+        flag_horse_count: horses.filter((h) => Boolean(h.flag)).length,
+        hero_horse_visible: Boolean(heroHorse),
+        hero_horse_x: heroHorse ? Number(heroHorse.root.position.x.toFixed(2)) : null,
+        fireworks_active: fireworks.length,
+        coordinate_system: "x:right, y:up, z:toward_camera",
+        sampled_horses: sample
+      });
+    };
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+  </script>
+</body>
+</html>
